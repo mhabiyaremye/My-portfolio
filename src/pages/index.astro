@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ExperienceScene from "../components/ExperienceScene";
 import { capabilities, education, experience, profile, projects } from "../data/portfolio";
 
 const year = new Date().getFullYear();
@@ -9,6 +10,7 @@ const year = new Date().getFullYear();
   title="Habiyaremye Mustakim — IT Support & Software Development"
   description="The portfolio of Habiyaremye Mustakim, an IT support technician and software developer in Kigali, Rwanda."
 >
+  <ExperienceScene client:load />
   <header class="site-header">
     <a class="wordmark" href="#top" aria-label="Habiyaremye Mustakim, home">HM<span>.</span></a>
     <nav class="primary-nav" aria-label="Main navigation">
@@ -32,13 +34,6 @@ const year = new Date().getFullYear();
         </div>
       </div>
       <div class="hero-aside" aria-label="Areas of focus">
-        <div class="orbit-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="orbit-core"><span>HM</span></div>
-          <span class="orbit-point point-one"></span>
-          <span class="orbit-point point-two"></span>
-        </div>
         <p class="aside-note">A practical approach to technology — from the first support request to the systems behind the solution.</p>
         
       </div>
