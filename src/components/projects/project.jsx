@@ -3,7 +3,6 @@ import "./projects.css";
 const projects = [
   {
     name: "Fleet Master Rwanda",
-    number: "01",
     category: "FLEET OPERATIONS PLATFORM",
     status: "IN ACTIVE DEVELOPMENT",
     description: "A multi-company fleet management platform for organisations operating vehicles in Rwanda. It brings vehicle availability, driver assignments and history, maintenance, fuel budgets, trips, expenses, document workflows and operational administration into one connected system.",
@@ -14,7 +13,6 @@ const projects = [
   },
   {
     name: "Nexbridge HelpDesk",
-    number: "02",
     category: "INTERNAL IT SERVICE PLATFORM",
     status: "IN ACTIVE DEVELOPMENT",
     description: "An authenticated support platform designed to make internal IT requests easier to submit, track and resolve. It includes employee ticket workflows, technician queues, assignment, conversations, notifications and controlled account administration.",
@@ -25,7 +23,6 @@ const projects = [
   },
   {
     name: "BANANA Motorcycle Leasing",
-    number: "03",
     category: "WEB EXPERIENCE",
     status: "COMPLETED",
     description: "A motorcycle leasing website presenting clear installment options across 12, 24 and 36 months, with a focus on accessible product information and straightforward user journeys.",
@@ -36,7 +33,6 @@ const projects = [
   },
   {
     name: "Jibu Rwanda Quality Hub",
-    number: "04",
     category: "ACADEMIC APPLICATION",
     status: "ACADEMIC PROJECT",
     description: "A role-based water-quality management system developed for academic research, covering structured data management, reporting, search, authentication and database workflows.",
@@ -51,7 +47,6 @@ function ProjectCard({ project }) {
   return (
     <article className="project-card">
       <div className="project-card__top">
-        <span className="project-card__number">{project.number}</span>
         <span className="project-card__category">{project.category}</span>
         <span className="project-card__status">{project.status}</span>
       </div>
