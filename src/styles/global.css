@@ -11,9 +11,9 @@
   --paper: #f3f0e9;
   --paper-deep: #e9e5da;
   --ink: #24251f;
-  --muted: #77786f;
-  --olive: #747b52;
-  --terracotta: #b76f52;
+  --muted: #66675f;
+  --olive: #5e6741;
+  --terracotta: #8f5138;
   --line: rgb(36 37 31 / 16%);
   --gutter: clamp(1.25rem, 6.3vw, 7.5rem);
   --mono: "SFMono-Regular", Consolas, monospace;
