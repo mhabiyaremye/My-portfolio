@@ -86,3 +86,44 @@ test("captures desktop and mobile visual review screenshots", async ({ page }, t
     animations: "disabled",
   });
 });
+
+test("muted and accent text tokens meet WCAG AA contrast on light surfaces", async ({ page }) => {
+  await page.goto("/");
+
+  const ratios = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const colors = {
+      muted: styles.getPropertyValue("--muted").trim(),
+      olive: styles.getPropertyValue("--olive").trim(),
+      terracotta: styles.getPropertyValue("--terracotta").trim(),
+      paper: styles.getPropertyValue("--paper").trim(),
+      paperDeep: styles.getPropertyValue("--paper-deep").trim(),
+    };
+
+    const luminance = (hex: string) => {
+      const channels = hex.match(/[a-fA-F0-9]{2}/g)!.map((channel) => {
+        const value = Number.parseInt(channel, 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+    };
+
+    const contrast = (foreground: string, background: string) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0]! + 0.05) / (values[1]! + 0.05);
+    };
+
+    return {
+      mutedPaper: contrast(colors.muted, colors.paper),
+      mutedPaperDeep: contrast(colors.muted, colors.paperDeep),
+      olivePaper: contrast(colors.olive, colors.paper),
+      olivePaperDeep: contrast(colors.olive, colors.paperDeep),
+      terracottaPaper: contrast(colors.terracotta, colors.paper),
+      terracottaPaperDeep: contrast(colors.terracotta, colors.paperDeep),
+    };
+  });
+
+  for (const ratio of Object.values(ratios)) {
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  }
+});
