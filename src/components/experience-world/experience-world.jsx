@@ -65,17 +65,6 @@ function makePerspective(fov, aspect, near, far) {
   ]);
 }
 
-function rotatePoint(point, angleY, angleX) {
-  const [x, y, z] = point;
-  const cy = Math.cos(angleY);
-  const sy = Math.sin(angleY);
-  const cx = Math.cos(angleX);
-  const sx = Math.sin(angleX);
-  const rx = x * cy - z * sy;
-  const rz = x * sy + z * cy;
-  return [rx, y * cx - rz * sx, y * sx + rz * cx];
-}
-
 function ExperienceWorld() {
   const canvasRef = useRef(null);
 
