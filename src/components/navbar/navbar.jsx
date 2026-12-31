@@ -1,12 +1,19 @@
 import { useState } from "react";
 import "./navbar.css";
 
-function Navbar() {
+const navItems = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
+];
+
+function Navbar({ activeSection }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="site-header">
@@ -18,40 +25,30 @@ function Navbar() {
         <button
           className="menu-toggle"
           type="button"
-          aria-label={
-            menuOpen ? "Close navigation menu" : "Open navigation menu"
-          }
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span></span>
           <span></span>
         </button>
 
-        <div className={`navbar-menu ${menuOpen ? "is-open" : ""}`}>
-          <a href="#home" onClick={closeMenu}>
-            Home
-          </a>
-
-          <a href="#about" onClick={closeMenu}>
-            About
-          </a>
-
-          <a href="#skills" onClick={closeMenu}>
-            Skills
-          </a>
-
-          <a href="#projects" onClick={closeMenu}>
-            Projects
-          </a>
-
-          <a href="#experience" onClick={closeMenu}>
-            Experience
-          </a>
-
-          <a href="#contact" className="navbar-contact" onClick={closeMenu}>
-            Contact
-          </a>
+        <div
+          id="primary-navigation"
+          className={`navbar-menu ${menuOpen ? "is-open" : ""}`}
+        >
+          {navItems.map((item) => (
+            <a
+              href={`#${item.id}`}
+              key={item.id}
+              onClick={closeMenu}
+              className={item.id === "contact" ? "navbar-contact" : undefined}
+              aria-current={activeSection === item.id ? "location" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
       </nav>
     </header>
