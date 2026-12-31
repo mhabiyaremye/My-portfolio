@@ -5,62 +5,40 @@ function AboutSection() {
     <section id="about" className="about-section">
       <div className="section-heading">
         <span>ABOUT</span>
-        <h2>Technology with a practical mindset.</h2>
+        <h2>Practical thinking. Thoughtful technology.</h2>
       </div>
-
       <div className="about-content">
         <div className="about-intro">
           <p>
-            I’m an IT Professional and Software Developer focused on building
-            practical digital solutions.
+            I’m an IT professional and software developer based in Kigali,
+            Rwanda. My work sits at the intersection of technical support,
+            systems thinking and building software that makes everyday work
+            simpler.
           </p>
         </div>
-
         <div className="about-details">
           <p>
-            My background in Information Technology has given me experience
-            across IT support, hardware and software troubleshooting, systems,
-            networking, user support, and databases.
+            In my IT role, I help people work through technical problems,
+            support workplace devices and systems, and keep technology
+            dependable. In software development, I enjoy turning operational
+            needs into clear workflows, useful interfaces and maintainable
+            applications.
           </p>
-
           <p>
-            As I have moved further into software development, I have focused on
-            learning by building real applications. I work with frontend
-            development, backend services, APIs, authentication, databases, and
-            application workflows.
+            I’m especially interested in business systems, backend
+            development, databases, application security and the engineering
+            practices that make software reliable beyond the demo.
           </p>
-
           <p>
-            My current development work includes Fleet Master Rwanda, a
-            multi-company fleet management SaaS for organizations operating
-            vehicles in Rwanda. It brings vehicle availability, driver
-            assignments and history, maintenance, fuel budgeting, trips,
-            expenses, document workflows, and operational administration into one
-            system, with firm-level data boundaries and role-based access.
-          </p>
-
-          <p>
-            I’m also building an authenticated IT support platform and
-            designing a configurable procurement, inventory, and asset
-            management product. These projects help me apply software
-            engineering principles to real operational problems.
-          </p>
-
-          <p>
-            I’m continuing to grow as a software developer while bringing the
-            troubleshooting, systems thinking, and practical problem-solving
-            mindset I developed through IT support and real-world work
-            environments.
+            I value learning by building, understanding the reason behind
+            technical decisions, and improving a system through careful,
+            incremental work.
           </p>
         </div>
       </div>
-
       <div className="about-footer">
-        <span>BASED IN</span>
-        <strong>Kigali, Rwanda</strong>
-
-        <span>FOCUS</span>
-        <strong>IT / SOFTWARE DEVELOPMENT</strong>
+        <span>BASED IN</span><strong>Kigali, Rwanda</strong>
+        <span>PROFESSIONAL FOCUS</span><strong>IT SUPPORT & SOFTWARE DEVELOPMENT</strong>
       </div>
     </section>
   );
