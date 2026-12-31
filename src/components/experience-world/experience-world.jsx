@@ -212,7 +212,7 @@ function ExperienceWorld() {
       targetX = (event.clientX / window.innerWidth - 0.5) * 0.22;
       targetY = (event.clientY / window.innerHeight - 0.5) * 0.16;
     };
-    const drawMesh = (mesh, model, tint) => {
+    const drawMesh = (mesh, model, tint, mode = gl.TRIANGLES) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
       gl.enableVertexAttribArray(positionLocation);
       gl.enableVertexAttribArray(normalLocation);
@@ -220,7 +220,7 @@ function ExperienceWorld() {
       gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 24, 12);
       gl.uniformMatrix4fv(modelLocation, false, model);
       gl.uniform3fv(tintLocation, tint);
-      gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      gl.drawArrays(mode, 0, mesh.count);
     };
 
     const render = (time) => {
