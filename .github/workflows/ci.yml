@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   refresh-lockfile:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/rebuild/astro-typescript-foundation' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/rebuild/astro-typescript-foundation' && (contains(toJSON(github.event.head_commit.modified), 'package.json') || contains(toJSON(github.event.head_commit.added), 'package.json')) }}
     name: Refresh dependency lockfile
     runs-on: ubuntu-latest
     permissions:
