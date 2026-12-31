@@ -4,10 +4,10 @@ function HeroSection() {
   return (
     <section id="home" className="hero-section">
       <div className="hero-content">
-        <p className="hero-kicker">KIGALI, RWANDA <span>·</span> IT SUPPORT & SOFTWARE DEVELOPMENT</p>
+        <p className="hero-kicker">KIGALI, RWANDA <span>·</span> IT SUPPORT &amp; SOFTWARE DEVELOPMENT</p>
         <h1>Technology should make work <em>better.</em></h1>
         <p className="hero-description">
-          I’m Mustakim — an IT Support Technician and software developer focused
+          I’m Mustakim, an IT Support Technician and software developer focused
           on solving practical problems, supporting people, and building useful
           digital systems.
         </p>
@@ -18,7 +18,7 @@ function HeroSection() {
         <div className="hero-current-role">
           <span className="role-indicator" aria-hidden="true"></span>
           <div><small>CURRENT ROLE</small><strong>IT Support Technician · Nexbridge</strong></div>
-          <span className="role-date">NOV 2026 — NOW</span>
+          <span className="role-date">11 NOVEMBER 2026 — PRESENT</span>
         </div>
       </div>
       <div className="hero-spatial-note" aria-hidden="true">
