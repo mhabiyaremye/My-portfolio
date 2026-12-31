@@ -156,7 +156,9 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   const sceneOpacity = await page.locator(".experience-scene").evaluate(
     (element) => Number(getComputedStyle(element).opacity),
   );
-  expect(sceneOpacity).toBeLessThanOrEqual(0.15);
+  // Keep the monogram visible on mobile without allowing it to dominate content.
+  expect(sceneOpacity).toBeGreaterThanOrEqual(0.2);
+  expect(sceneOpacity).toBeLessThanOrEqual(0.25);
 });
 
 test("keeps page content available while the deferred 3D scene loads", async ({ page }) => {
