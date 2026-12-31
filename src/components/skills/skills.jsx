@@ -24,7 +24,7 @@ function SkillsSection() {
           </div>
         </article>
 
-        <article className="skill-card skill-card-featured">
+        <article className="skill-card">
           <div className="skill-card-heading">
             <span className="skill-card-label">SOFTWARE DEVELOPMENT</span>
             <h3>Application Development</h3>
