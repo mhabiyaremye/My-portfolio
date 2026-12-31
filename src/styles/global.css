@@ -2,7 +2,7 @@
 
 :root {
   color-scheme: light;
-  font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Helvetica Neue", Arial, sans-serif;
   color: #24251f;
   background: #f3f0e9;
   font-synthesis: none;
@@ -16,8 +16,8 @@
   --terracotta: #b76f52;
   --line: rgb(36 37 31 / 16%);
   --gutter: clamp(1.25rem, 6.3vw, 7.5rem);
-  --mono: "DM Mono", monospace;
-  --serif: "Playfair Display", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+  --serif: Georgia, serif;
 }
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 6rem; }
@@ -82,12 +82,12 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 .capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .capability-card { min-height: 17rem; padding: 1.5rem 1.6rem 2rem 0; }
 .capability-card + .capability-card { padding-left: 1.6rem; border-left: 1px solid var(--line); }
-.card-index { display: block; margin-bottom: 3.5rem; color: var(--terracotta); }
+
 .capability-card h3 { max-width: 14ch; margin-bottom: .9rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -.04em; }
 .capability-card p, .timeline-item p { max-width: 28rem; margin-bottom: 0; color: var(--muted); font-size: .86rem; line-height: 1.8; }
 .project-list { border-top: 1px solid var(--line); }
-.project-card { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 2rem; gap: 1.5rem; padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
-.project-number { padding-top: .2rem; color: var(--terracotta); font-family: var(--mono); font-size: .7rem; }
+.project-card { display: grid; grid-template-columns: minmax(0, 1fr) 2rem; gap: 1.5rem; padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
+
 .project-meta { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; margin-bottom: 1rem; color: var(--muted); font-size: .58rem; }
 .project-status { color: var(--olive); }
 .project-content h3 { margin-bottom: .75rem; font-size: clamp(1.5rem, 2.6vw, 2.3rem); font-weight: 500; letter-spacing: -.06em; }
@@ -143,7 +143,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
   .capability-card { min-height: 0; padding: 1.4rem 0 1.7rem; }
   .capability-card + .capability-card { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
   .card-index { margin-bottom: 1.5rem; }
-  .project-card { grid-template-columns: 2rem minmax(0, 1fr); gap: .8rem; padding-block: 1.8rem; }
+  .project-card { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding-block: 1.8rem; }
   .project-arrow { display: none; }
   .timeline-item, .education-row { grid-template-columns: 1fr; gap: .8rem; }
   .contact-links { margin-top: 3.5rem; }
