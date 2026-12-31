@@ -221,6 +221,7 @@ export default function ExperienceScene() {
 
   return (
     <div className="experience-scene" aria-hidden="true">
+      <StaticFallback />
       <Canvas
         frameloop={pageVisible ? "always" : "never"}
         dpr={[1, 1.35]}
