@@ -82,6 +82,9 @@ jobs:
         run: npm run check
       - name: Build production site
         run: npm run build
+      - name: Report generated JavaScript chunk sizes
+        run: |
+          find dist/_astro -type f -name '*.js' -printf '%s %p\\n' | sort -nr | awk '{ printf "%7.1f KiB %s\\n", $1 / 1024, $2 }'
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser-level regression tests
