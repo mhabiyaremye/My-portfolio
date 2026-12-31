@@ -309,15 +309,6 @@ function ExperienceWorld() {
     <div className="experience-world" aria-label="Animated three-dimensional abstract sculpture">
       <canvas ref={canvasRef} className="experience-world__canvas" aria-hidden="true" />
       <div className="experience-world__halo" aria-hidden="true" />
-      <div className="experience-world__caption" aria-hidden="true">
-        <span>FORM / 01</span>
-        <span>DESIGNING USEFUL SYSTEMS</span>
-      </div>
-      <div className="experience-world__axis" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
     </div>
   );
 }
