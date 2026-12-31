@@ -1,16 +1,42 @@
-# React + Vite
+# Mustakim — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A content-first personal portfolio built with Astro, strict TypeScript and React islands. The experience will include a scroll-responsive 3D scene, while all essential content remains accessible as semantic HTML.
 
-Currently, two official plugins are available:
+## Technology
+- Astro for static-first pages and content delivery
+- TypeScript with Astro's strict configuration
+- React for interactive client-side components
+- Three.js / React Three Fiber for the planned 3D experience
+- GSAP ScrollTrigger for scroll-linked scene choreography
+- GitHub Actions for continuous integration
+- Netlify as the intended hosting platform
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+3D and animation dependencies will be introduced in a dedicated implementation milestone after the static foundation is verified.
 
-## React Compiler
+## Requirements
+- Node.js 22.23.4 or newer (Node 24 is used in CI)
+- npm
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Local development
+```sh
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+## Quality checks
+```sh
+npm run check
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Repository workflow
+1. Work on a focused feature branch.
+2. Open a pull request into `main`.
+3. GitHub Actions runs type/diagnostic checks and a production build.
+4. Review the diff and CI results before merging.
+5. Merge by squash only after explicit approval.
+
+The `main` branch remains the source of truth. Production deployment is intentionally not configured by this repository foundation; hosting and deploy permissions must be reviewed separately before release.
+
+## Project status
+The repository is being rebuilt from a clean Astro foundation. The previous Vite/React implementation is retained in Git history, not carried forward as active application code.
