@@ -9,6 +9,7 @@ import ProjectsSection from "./components/projects/project";
 import ExperienceSection from "./components/experience/experience";
 import ContactSection from "./components/contact/contact";
 import Footer from "./components/footer/footer";
+import ExperienceWorld from "./components/experience-world/experience-world";
 
 const sectionIds = ["home", "about", "skills", "projects", "experience", "contact"];
 
@@ -17,7 +18,7 @@ function App() {
 
   useEffect(() => {
     const revealTargets = document.querySelectorAll(
-      ".hero-content, .hero-visual, .about-intro, .about-details, .skill-card, .project-card, .experience-item, .contact-form-wrapper"
+      ".hero-content, .hero-tech-panel, .about-intro, .about-details, .skill-card, .project-card, .experience-item, .contact-form-wrapper"
     );
 
     if ("IntersectionObserver" in window) {
@@ -44,9 +45,7 @@ function App() {
             .filter((entry) => entry.isIntersecting)
             .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
-          if (visibleSections[0]) {
-            setActiveSection(visibleSections[0].target.id);
-          }
+          if (visibleSections[0]) setActiveSection(visibleSections[0].target.id);
         },
         { rootMargin: "-22% 0px -58% 0px", threshold: [0.05, 0.2, 0.45, 0.7] }
       );
@@ -61,20 +60,16 @@ function App() {
         sectionObserver.disconnect();
       };
     }
-
     return undefined;
   }, []);
 
   useEffect(() => {
     let frame = null;
-
     const updateScrollProgress = () => {
       if (frame !== null) return;
       frame = window.requestAnimationFrame(() => {
-        const scrollableHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const progress =
-          scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
         document.documentElement.style.setProperty(
           "--page-scroll-progress",
           String(Math.min(1, Math.max(0, progress)))
@@ -86,7 +81,6 @@ function App() {
     updateScrollProgress();
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
     window.addEventListener("resize", updateScrollProgress);
-
     return () => {
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);
@@ -95,15 +89,18 @@ function App() {
   }, []);
 
   return (
-    <div id="top">
+    <div id="top" className="portfolio-world-page">
+      <ExperienceWorld />
       <div className="page-scroll-progress" aria-hidden="true"></div>
       <Navbar activeSection={activeSection} />
-      <HeroSection />
-      <AboutSection />
-      <SkillsSection />
-      <ProjectsSection />
-      <ExperienceSection />
-      <ContactSection />
+      <main className="portfolio-content">
+        <HeroSection />
+        <AboutSection />
+        <SkillsSection />
+        <ProjectsSection />
+        <ExperienceSection />
+        <ContactSection />
+      </main>
       <Footer />
     </div>
   );
