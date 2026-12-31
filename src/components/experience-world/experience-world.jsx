@@ -29,7 +29,7 @@ void main() {
   vec2 uv = gl_PointCoord - 0.5;
   float d = length(uv);
   if (d > 0.5) discard;
-  float glow = smoothstep(0.5, 0.02, d);
+  float glow = 1.0 - smoothstep(0.02, 0.5, d);
   gl_FragColor = vec4(vColor * (0.72 + glow * 0.8), glow * (0.72 - vDepth * 0.22));
 }
 `;
