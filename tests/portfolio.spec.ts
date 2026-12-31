@@ -157,8 +157,14 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   await expect(page.locator(".experience-scene")).toBeHidden();
   await expect(page.locator(".scene-fallback")).toBeHidden();
 
+  const menuToggle = page.getByRole("button", { name: "Toggle site navigation" });
+  await expect(menuToggle).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
+  await menuToggle.click();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+
   const brandBox = await page.locator(".brand-lockup").boundingBox();
-  const navBox = await page.locator(".primary-nav").boundingBox();
+  const navBox = await page.locator(".primary-nav-menu > summary").boundingBox();
   expect(brandBox).not.toBeNull();
   expect(navBox).not.toBeNull();
   expect(brandBox!.x + brandBox!.width).toBeLessThanOrEqual(navBox!.x);
@@ -283,7 +289,8 @@ test("shows verified project source links and does not invent links for unlinked
   await expect(page.getByRole("link", { name: "View source on GitHub" }).nth(1))
     .toHaveAttribute("href", "https://github.com/mhabiyaremye/helpdesk-nexbridge");
   const jibu = page.locator(".project-card").filter({ has: page.getByRole("heading", { name: "Jibu Rwanda Quality Hub" }) });
-  await expect(jibu.getByRole("link")).toHaveCount(0);
+  await expect(jibu.getByRole("link", { name: "View source on GitHub" }))
+    .toHaveAttribute("href", "https://github.com/mhabiyaremye/OSDG-in-JIBU");
 });
 
 test("shows social profile icons only in the contact section", async ({ page }) => {
