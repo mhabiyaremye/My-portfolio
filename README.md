@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-## Quality checks
+For the first-ever dependency setup only, if the repository has no lockfile yet, use `npm install`; CI will commit the generated lockfile to the active rebuild branch.\n\n## Quality checks
 ```sh
 npm run check
 npm run build
