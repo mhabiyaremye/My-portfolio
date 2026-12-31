@@ -340,3 +340,257 @@ footer, .footer { color:#77796f; }
 @media (prefers-reduced-motion: reduce) {
   .skill-card, .skill-card:hover { transition: none !important; transform: none !important; }
 }
+
+
+/* Hero artwork: the 3D scene belongs to the hero, not the page background. */
+:root {
+  --motion-ease: cubic-bezier(0.22, 0.72, 0.24, 1);
+  --motion-duration: 220ms;
+}
+
+.hero-section {
+  position: relative;
+  min-height: min(850px, calc(100svh - 80px));
+  grid-template-columns: minmax(0, 1.06fr) minmax(360px, 0.94fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3.5vw, 4rem);
+  overflow: visible;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 3;
+}
+
+.hero-artwork {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-height: 570px;
+  place-items: center;
+  perspective: 1400px;
+  isolation: isolate;
+}
+
+.experience-world {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: min(72vh, 680px);
+  min-height: 520px;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.experience-world__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+
+.experience-world__halo {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(88%, 540px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(181, 151, 111, 0.2) 0%, rgba(181, 151, 111, 0.08) 38%, rgba(181, 151, 111, 0) 72%);
+  filter: blur(12px);
+  transform: translate(-50%, -50%);
+  animation: sculpture-breathe 8s ease-in-out infinite;
+}
+
+.experience-world__caption {
+  position: absolute;
+  z-index: 3;
+  top: 8%;
+  right: 1%;
+  left: 1%;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #8a887e;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  pointer-events: none;
+}
+
+.experience-world__caption span:first-child {
+  color: var(--accent);
+}
+
+.experience-world__axis {
+  position: absolute;
+  z-index: 1;
+  right: 8%;
+  bottom: 12%;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  opacity: 0.58;
+  pointer-events: none;
+}
+
+.experience-world__axis span {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.experience-world__axis span:nth-child(2) {
+  width: 32px;
+  height: 1px;
+  border-radius: 0;
+  background: var(--line);
+}
+
+@keyframes sculpture-breathe {
+  0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.96); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+/* Align each skill card's heading, description and tag rows across its pair. */
+.skills-grid {
+  grid-auto-rows: auto;
+  align-items: stretch;
+  row-gap: 0;
+}
+
+.skill-card {
+  display: grid !important;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: stretch;
+  justify-content: stretch !important;
+  align-self: stretch;
+  min-height: 0 !important;
+  gap: 1.15rem !important;
+  padding: 2rem 0 !important;
+  transform: none;
+}
+
+.skill-card-heading,
+.skill-card p,
+.skill-tags {
+  min-width: 0;
+}
+
+.skill-card-heading {
+  align-self: start;
+}
+
+.skill-card p {
+  align-self: start;
+  margin: 0;
+}
+
+.skill-tags {
+  align-self: start;
+  margin-top: 0;
+}
+
+/* One motion language across links, controls, cards and skill chips. */
+.site-header a,
+.hero-actions a,
+.project-card__link,
+.contact-submit,
+.skill-card,
+.skill-tags span {
+  transition-duration: var(--motion-duration) !important;
+  transition-timing-function: var(--motion-ease) !important;
+}
+
+.skill-card {
+  transition-property: transform, background-color, border-color !important;
+}
+
+.skill-card:hover {
+  transform: translateY(-3px) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+
+.skill-tags span {
+  transition-property: color, background-color, border-color, transform !important;
+}
+
+.skill-card:hover .skill-tags span {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .hero-section {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .hero-artwork {
+    min-height: 450px;
+  }
+
+  .experience-world {
+    width: min(100%, 620px);
+    height: 480px;
+    min-height: 420px;
+    margin: 0 auto;
+  }
+
+  .experience-world__caption {
+    top: 4%;
+    right: 5%;
+    left: 5%;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-artwork {
+    min-height: 360px;
+    margin-top: -1rem;
+  }
+
+  .experience-world {
+    height: 390px;
+    min-height: 340px;
+  }
+
+  .experience-world__caption {
+    top: 3%;
+    font-size: 0.48rem;
+    letter-spacing: 0.11em;
+  }
+
+  .skills-grid {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .skill-card {
+    grid-row: span 3;
+    gap: 0.9rem !important;
+    padding: 1.6rem 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-world__halo {
+    animation: none;
+  }
+
+  .skill-card,
+  .skill-card:hover,
+  .skill-tags span,
+  .skill-card:hover .skill-tags span {
+    transition: none !important;
+    transform: none !important;
+  }
+}
