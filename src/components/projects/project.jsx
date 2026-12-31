@@ -7,7 +7,7 @@ const projects = [
     status: "ACTIVE DEVELOPMENT",
     featured: true,
     description:
-      "A multi-company fleet operations platform for organizations managing vehicles in Rwanda. The product brings vehicle availability, driver assignments and history, maintenance, fuel budgeting, trips, expenses, and operational administration into one system, with firm-level data boundaries and role-based access.",
+      "A multi-company fleet management SaaS for organizations operating vehicles in Rwanda. It brings vehicle availability, driver assignments and history, maintenance, fuel budgeting, trips, expenses, document workflows, and operational administration into one system, with firm-level data boundaries and role-based access.",
     detail:
       "Built with a React and Vite frontend, Express APIs, and PostgreSQL. Currently in protected staging; production use remains gated by security, tenant-isolation, reliability, and privacy acceptance.",
     stack: ["React", "Node.js", "Express", "PostgreSQL", "RBAC", "Tenant isolation"],
@@ -89,9 +89,9 @@ function ProjectCard({ project, index }) {
         <p className="project-card__description">{project.description}</p>
         <p className="project-card__detail">{project.detail}</p>
 
-        <div className="project-card__stack" aria-label="Technologies and focus areas">
+        <div className="project-card__stack" role="list" aria-label="Technologies and focus areas">
           {project.stack.map((item) => (
-            <span key={item}>{item}</span>
+            <span key={item} role="listitem">{item}</span>
           ))}
         </div>
       </div>
