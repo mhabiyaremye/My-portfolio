@@ -8,12 +8,13 @@ A content-first personal portfolio built with Astro, strict TypeScript and React
 - React for the interactive scene island
 - Three.js and React Three Fiber for real-time 3D rendering
 - GSAP ScrollTrigger for section-aware scene choreography
+- Playwright for browser-level regression tests
 - GitHub Actions for continuous integration
 - Netlify as the intended hosting platform
 
 ## Requirements
 - Node.js 22.23.4 or newer (Node 24 is used in CI)
-- npm
+- npm 10 or newer
 
 ## Local development
 ```sh
@@ -25,12 +26,19 @@ npm run dev
 ```sh
 npm run check
 npm run build
+npm run test:e2e
+```
+
+Install the Playwright Chromium browser once before running browser tests locally:
+
+```sh
+npx playwright install chromium
 ```
 
 ## Repository workflow
 1. Keep all rebuild work on `rebuild/astro-typescript-foundation`.
 2. Track the work in the existing draft pull request into `main`.
-3. GitHub Actions runs Astro diagnostics and a production build.
+3. GitHub Actions runs Astro diagnostics, a production build, and Chromium regression tests.
 4. Dependency lockfile refreshes are limited to the rebuild branch and are committed there.
 5. Review the diff and CI results before any merge.
 6. Use squash merge only after explicit approval.
@@ -46,4 +54,4 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - The scene uses capped device pixel ratio and low-power rendering preferences.
 
 ## Project status
-The portfolio's semantic sections and first 3D scene implementation are in progress on the rebuild branch. The next quality milestones are cross-device visual review, browser-level interaction tests, and accessibility/performance checks. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, interactive 3D scene, and first Chromium regression suite are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the final deployment configuration. The previous Vite/React implementation remains available in Git history.
