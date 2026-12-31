@@ -61,6 +61,7 @@ export default function ExperienceScene() {
     let cancelled = false;
     let running = false;
     let contextLost = false;
+    let frameInterval = 1000 / 60;
     let handleContextLost: ((event: Event) => void) | undefined;
     let handleContextRestored: (() => void) | undefined;
     let animationFrame = 0;
@@ -176,7 +177,7 @@ export default function ExperienceScene() {
         const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
         const lowPowerDevice =
           navigator.hardwareConcurrency <= 4 || (deviceMemory !== undefined && deviceMemory <= 4);
-        const frameInterval = lowPowerDevice ? 1000 / 30 : 1000 / 60;
+        frameInterval = lowPowerDevice ? 1000 / 30 : 1000 / 60;
 
         // Keep Three.js out of the initial page bundle; load it only after idle hydration.
         const [
