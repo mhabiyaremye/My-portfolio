@@ -1,112 +1,60 @@
 import "./experience.css";
+
+const roles = [
+  {
+    date: "11 NOV 2026 — PRESENT",
+    location: "Kigali, Rwanda",
+    title: "IT Support Technician",
+    company: "Nexbridge",
+    type: "FULL-TIME",
+    description: "Providing day-to-day technical support across employee devices, workplace systems and connectivity. Troubleshooting hardware and software issues, supporting user access, maintaining endpoint readiness and documenting technical work to keep operations running.",
+    tags: ["IT Support", "Endpoint Support", "Troubleshooting", "Networking", "User Assistance"]
+  },
+  {
+    date: "ONGOING",
+    location: "Independent",
+    title: "Freelance Software Developer",
+    company: "Independent Software Development",
+    type: "FREELANCE",
+    description: "Developing practical web applications and software projects independently. Work includes frontend interfaces, backend APIs, relational databases, authentication, application workflows and version-controlled delivery.",
+    tags: ["React", "JavaScript", "TypeScript", "Node.js", "Express", "PostgreSQL"]
+  },
+  {
+    date: "OCT 2023 — JUL 2025",
+    location: "Kigali, Rwanda",
+    title: "IT Intern",
+    company: "Ubumwe Grande Hotel",
+    type: "EARLIER EXPERIENCE",
+    description: "Supported day-to-day technology operations through user assistance, hardware and software troubleshooting, network support and maintenance of workplace technology.",
+    tags: ["IT Support", "Hardware", "Software Support", "Networking"]
+  }
+];
+
 function ExperienceSection() {
   return (
     <section id="experience" className="experience-section">
       <div className="section-heading">
         <span>EXPERIENCE</span>
-        <h2>Building practical experience through technology.</h2>
+        <h2>Where technology meets the day-to-day.</h2>
+        <p>My professional work in IT support, alongside independent software development.</p>
       </div>
-
       <div className="experience-list">
-        <article className="experience-item">
-          <div className="experience-period">
-            <span>2025 — PRESENT</span>
-            <span className="experience-location">Kigali, Rwanda</span>
-          </div>
-
-          <div className="experience-content">
-            <div className="experience-heading">
-              <div>
-                <h3>
-                  Self-Employed Software Developer & IT Support Specialist
-                </h3>
-                <p className="experience-company">Independent Practice</p>
+        {roles.map((role) => (
+          <article className="experience-item" key={role.title}>
+            <div className="experience-period">
+              <span>{role.date}</span>
+              <span className="experience-location">{role.location}</span>
+            </div>
+            <div className="experience-content">
+              <div className="experience-heading">
+                <div><h3>{role.title}</h3><p className="experience-company">{role.company}</p></div>
+                <span className="experience-type">{role.type}</span>
               </div>
-
-              <span className="experience-type">SELF-EMPLOYED</span>
+              <p>{role.description}</p>
+              <div className="experience-tags">{role.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
             </div>
-
-            <p>
-              Building and improving practical software projects, developing web
-              applications, working with databases and APIs, and applying IT
-              support knowledge to real-world technical problems.
-            </p>
-
-            <div className="experience-tags">
-              <span>React.js</span>
-              <span>JavaScript</span>
-              <span>Node.js</span>
-              <span>Express.js</span>
-              <span>PostgreSQL</span>
-              <span>Git & GitHub</span>
-              <span>IT Support</span>
-            </div>
-          </div>
-        </article>
-
-        <article className="experience-item">
-          <div className="experience-period">
-            <span>SEP 2026 — PRESENT</span>
-            <span className="experience-location">Remote</span>
-          </div>
-
-          <div className="experience-content">
-            <div className="experience-heading">
-              <div>
-                <h3>Web Development & Design Intern</h3>
-                <p className="experience-company">Oasis Infobyte</p>
-              </div>
-
-              <span className="experience-type">INTERNSHIP</span>
-            </div>
-
-            <p>
-              Developing practical web projects using HTML, CSS, and JavaScript
-              while strengthening frontend development, interface design,
-              problem-solving, and project delivery skills.
-            </p>
-
-            <div className="experience-tags">
-              <span>HTML</span>
-              <span>CSS</span>
-              <span>JavaScript</span>
-              <span>Frontend Development</span>
-              <span>UI Design</span>
-            </div>
-          </div>
-        </article>
-
-        <article className="experience-item">
-          <div className="experience-period">
-            <span>OCT 2023 — NOV 2024</span>
-            <span className="experience-location">Kigali, Rwanda</span>
-          </div>
-
-          <div className="experience-content">
-            <div className="experience-heading">
-              <div>
-                <h3>IT Intern</h3>
-                <p className="experience-company">Ubumwe Grande Hotel</p>
-              </div>
-
-              <span className="experience-type">IT EXPERIENCE</span>
-            </div>
-
-            <p>
-              Assisted with technical support, hardware and software
-              troubleshooting, network infrastructure maintenance, and resolving
-              day-to-day technology issues for staff.
-            </p>
-
-            <div className="experience-tags">
-              <span>IT Support</span>
-              <span>Hardware Troubleshooting</span>
-              <span>Software Support</span>
-              <span>Networking</span>
-              <span>User Assistance</span>
-            </div>
-          </div>
-        </article>
+          </article>
+        ))}
       </div>
     </section>
   );
