@@ -1,5 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";\nimport type { RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import type { Group } from "three";
 import * as THREE from "three";
 
@@ -138,9 +139,9 @@ function Sculpture({ mood, pointer }: { mood: SceneMood; pointer: RefObject<Poin
   );
 }
 
-function StaticFallback() {
+function StaticFallback({ standalone = false }: { standalone?: boolean }) {
   return (
-    <div className="scene-fallback" aria-hidden="true">
+    <div className={standalone ? "scene-fallback scene-fallback--standalone" : "scene-fallback"} aria-hidden="true">
       <span className="fallback-ring fallback-ring-one" />
       <span className="fallback-ring fallback-ring-two" />
       <span className="fallback-core">HM</span>
@@ -216,7 +217,7 @@ export default function ExperienceScene() {
     };
   }, []);
 
-  if (!motionAllowed) return <StaticFallback />;
+  if (!motionAllowed) return <StaticFallback standalone />;
 
   return (
     <div className="experience-scene" aria-hidden="true">
