@@ -128,3 +128,23 @@ test("muted and accent text tokens meet WCAG AA contrast on light surfaces", asy
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("does not request unused third-party font assets", async ({ page }) => {
+  const externalFontRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/fonts\\.googleapis\\.com|fonts\\.gstatic\\.com/.test(request.url())) {
+      externalFontRequests.push(request.url());
+    }
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(externalFontRequests).toEqual([]);
+});
+
+test("skip link and scene are separate markup elements", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeVisible();
+  await expect(page.locator(".experience-scene")).toBeAttached();
+  await expect(page.locator("body")).not.toContainText(String.raw`\\n  `);
+});
