@@ -55,4 +55,4 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - The scene uses capped device pixel ratio and low-power rendering preferences.
 
 ## Project status
-The semantic portfolio sections, deferred interactive 3D scene, and Chromium regression suite are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the final deployment configuration. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, deferred interactive 3D scene, canonical/social metadata, WebGL recovery path, and Netlify build configuration are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the connected Netlify site's account-level settings. The previous Vite/React implementation remains available in Git history.
