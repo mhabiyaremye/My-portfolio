@@ -30,6 +30,13 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Preserve generated npm lockfile during foundation bootstrap
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Run Astro and TypeScript diagnostics
         run: npm run check
       - name: Build production site
