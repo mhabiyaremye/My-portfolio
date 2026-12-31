@@ -404,6 +404,10 @@ section {
   transition: transform 350ms ease, opacity 350ms ease;
 }
 
+.project-card::after {
+  display: none;
+}
+
 .project-card:hover {
   border-color: rgba(49, 95, 232, 0.34);
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(229, 239, 255, 0.78));
