@@ -170,23 +170,56 @@ export default function ExperienceScene() {
     const initialize = async () => {
       try {
         // Keep Three.js out of the initial page bundle; load it only after idle hydration.
-        const THREE = await import("three").then((module) => ({
-          AmbientLight: module.AmbientLight,
-          BufferGeometry: module.BufferGeometry,
-          DirectionalLight: module.DirectionalLight,
-          Group: module.Group,
-          IcosahedronGeometry: module.IcosahedronGeometry,
-          MathUtils: module.MathUtils,
-          Material: module.Material,
-          Mesh: module.Mesh,
-          MeshStandardMaterial: module.MeshStandardMaterial,
-          PerspectiveCamera: module.PerspectiveCamera,
-          PointLight: module.PointLight,
-          Scene: module.Scene,
-          TorusGeometry: module.TorusGeometry,
-          TorusKnotGeometry: module.TorusKnotGeometry,
-          WebGLRenderer: module.WebGLRenderer,
-        }));
+        const [
+          ambientLightModule,
+          bufferGeometryModule,
+          directionalLightModule,
+          groupModule,
+          icosahedronGeometryModule,
+          mathUtilsModule,
+          materialModule,
+          meshModule,
+          meshStandardMaterialModule,
+          perspectiveCameraModule,
+          pointLightModule,
+          sceneModule,
+          torusGeometryModule,
+          torusKnotGeometryModule,
+          webGLRendererModule,
+        ] = await Promise.all([
+          import("three/src/lights/AmbientLight.js"),
+          import("three/src/core/BufferGeometry.js"),
+          import("three/src/lights/DirectionalLight.js"),
+          import("three/src/objects/Group.js"),
+          import("three/src/geometries/IcosahedronGeometry.js"),
+          import("three/src/math/MathUtils.js"),
+          import("three/src/materials/Material.js"),
+          import("three/src/objects/Mesh.js"),
+          import("three/src/materials/MeshStandardMaterial.js"),
+          import("three/src/cameras/PerspectiveCamera.js"),
+          import("three/src/lights/PointLight.js"),
+          import("three/src/scenes/Scene.js"),
+          import("three/src/geometries/TorusGeometry.js"),
+          import("three/src/geometries/TorusKnotGeometry.js"),
+          import("three/src/renderers/WebGLRenderer.js"),
+        ]);
+        const THREE: ThreeRuntime = {
+          AmbientLight: ambientLightModule.AmbientLight,
+          BufferGeometry: bufferGeometryModule.BufferGeometry,
+          DirectionalLight: directionalLightModule.DirectionalLight,
+          Group: groupModule.Group,
+          IcosahedronGeometry: icosahedronGeometryModule.IcosahedronGeometry,
+          MathUtils: mathUtilsModule.MathUtils,
+          Material: materialModule.Material,
+          Mesh: meshModule.Mesh,
+          MeshStandardMaterial: meshStandardMaterialModule.MeshStandardMaterial,
+          PerspectiveCamera: perspectiveCameraModule.PerspectiveCamera,
+          PointLight: pointLightModule.PointLight,
+          Scene: sceneModule.Scene,
+          TorusGeometry: torusGeometryModule.TorusGeometry,
+          TorusKnotGeometry: torusKnotGeometryModule.TorusKnotGeometry,
+          WebGLRenderer: webGLRendererModule.WebGLRenderer,
+        };
         if (cancelled) return;
         threeModule = THREE;
 
