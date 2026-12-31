@@ -111,7 +111,7 @@ function torusGeometry(majorSegments = 112, minorSegments = 12, radius = 1.34, t
         return [[c * Math.cos(u), tube * Math.sin(v), c * Math.sin(u)], normal];
       };
       const a = p(u0,v0), b = p(u1,v0), c = p(u0,v1), d = p(u1,v1);
-      [a,b,c, c,b,d].forEach(([position, normal]) => data.push(...position, ...normal));
+      [a,c,b, c,d,b].forEach(([position, normal]) => data.push(...position, ...normal));
     }
   }
   return new Float32Array(data);
