@@ -225,7 +225,7 @@ export default function ExperienceScene() {
         dpr={[1, 1.35]}
         camera={{ position: [0, 0, 5.8], fov: 38 }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
-        fallback={<StaticFallback />}
+        fallback={<StaticFallback standalone />}
       >
         <ambientLight intensity={1.15} />
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff4df" />
