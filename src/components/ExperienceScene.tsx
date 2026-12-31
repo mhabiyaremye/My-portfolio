@@ -92,6 +92,7 @@ export default function ExperienceScene() {
         if (!running || cancelled || !renderer || !scene || !threeModule) return;
         animationFrame = requestAnimationFrame(render);
 
+        if (time - previousTime < frameInterval) return;
         const delta = previousTime === 0 ? 0 : Math.min((time - previousTime) / 1000, 0.05);
         previousTime = time;
         const target = sceneTargets[moodRef.current];
@@ -172,6 +173,11 @@ export default function ExperienceScene() {
 
     const initialize = async () => {
       try {
+        const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+        const lowPowerDevice =
+          navigator.hardwareConcurrency <= 4 || (deviceMemory !== undefined && deviceMemory <= 4);
+        const frameInterval = lowPowerDevice ? 1000 / 30 : 1000 / 60;
+
         // Keep Three.js out of the initial page bundle; load it only after idle hydration.
         const [
           ambientLightModule,
@@ -232,10 +238,11 @@ export default function ExperienceScene() {
 
         renderer = new THREE.WebGLRenderer({
           alpha: true,
-          antialias: true,
+          antialias: !lowPowerDevice,
           powerPreference: "low-power",
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPowerDevice ? 1 : 1.35));
+        element.dataset.renderProfile = lowPowerDevice ? "low-power" : "standard";
         renderer.setSize(element.clientWidth, element.clientHeight, false);
         renderer.domElement.setAttribute("aria-hidden", "true");
         element.appendChild(renderer.domElement);
@@ -254,6 +261,10 @@ export default function ExperienceScene() {
         };
         renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
         renderer.domElement.addEventListener("webglcontextrestored", handleContextRestored);
+        disposeScene = () => {
+          if (handleContextLost) renderer?.domElement.removeEventListener("webglcontextlost", handleContextLost);
+          if (handleContextRestored) renderer?.domElement.removeEventListener("webglcontextrestored", handleContextRestored);
+        };
 
         scene.add(new THREE.AmbientLight(0xffffff, 1.15));
         const keyLight = new THREE.DirectionalLight("#fff4df", 2.2);
@@ -355,16 +366,17 @@ export default function ExperienceScene() {
           else startRendering();
         };
         document.addEventListener("visibilitychange", updateVisibility);
+        const disposeContextEvents = disposeScene;
         disposeScene = () => {
           document.removeEventListener("visibilitychange", updateVisibility);
-          if (handleContextLost) renderer?.domElement.removeEventListener("webglcontextlost", handleContextLost);
-          if (handleContextRestored) renderer?.domElement.removeEventListener("webglcontextrestored", handleContextRestored);
+          disposeContextEvents?.();
         };
 
         window.addEventListener("pointermove", updatePointer, { passive: true });
         startRendering();
       } catch {
         // The CSS sculpture remains visible if WebGL or the Three.js chunk is unavailable.
+        element.dataset.webglState = "fallback";
       }
     };
 
