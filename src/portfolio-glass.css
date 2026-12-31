@@ -406,53 +406,6 @@ footer, .footer { color:#77796f; }
   animation: sculpture-breathe 8s ease-in-out infinite;
 }
 
-.experience-world__caption {
-  position: absolute;
-  z-index: 3;
-  top: 8%;
-  right: 1%;
-  left: 1%;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: #8a887e;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  pointer-events: none;
-}
-
-.experience-world__caption span:first-child {
-  color: var(--accent);
-}
-
-.experience-world__axis {
-  position: absolute;
-  z-index: 1;
-  right: 8%;
-  bottom: 12%;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  opacity: 0.58;
-  pointer-events: none;
-}
-
-.experience-world__axis span {
-  display: block;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.experience-world__axis span:nth-child(2) {
-  width: 32px;
-  height: 1px;
-  border-radius: 0;
-  background: var(--line);
-}
-
 @keyframes sculpture-breathe {
   0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.96); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
@@ -546,11 +499,6 @@ footer, .footer { color:#77796f; }
     margin: 0 auto;
   }
 
-  .experience-world__caption {
-    top: 4%;
-    right: 5%;
-    left: 5%;
-  }
 }
 
 @media (max-width: 640px) {
@@ -564,13 +512,7 @@ footer, .footer { color:#77796f; }
     min-height: 340px;
   }
 
-  .experience-world__caption {
-    top: 3%;
-    font-size: 0.48rem;
-    letter-spacing: 0.11em;
-  }
-
-  .skills-grid {
+.skills-grid {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(12, auto);
     row-gap: 0;
