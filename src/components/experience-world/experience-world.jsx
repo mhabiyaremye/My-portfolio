@@ -2,46 +2,36 @@ import { useEffect, useRef } from "react";
 
 const vertexShader = `
 attribute vec3 aPosition;
-attribute float aSize;
-attribute vec3 aColor;
+attribute vec3 aNormal;
 uniform mat4 uProjection;
 uniform mat4 uView;
-uniform float uTime;
-varying vec3 vColor;
-varying float vDepth;
+uniform mat4 uModel;
+varying vec3 vNormal;
+varying vec3 vPosition;
 void main() {
-  vec3 p = aPosition;
-  float pulse = 1.0 + 0.035 * sin(uTime * 0.8 + aPosition.y * 7.0);
-  p *= pulse;
-  vec4 viewPosition = uView * vec4(p, 1.0);
-  gl_Position = uProjection * viewPosition;
-  gl_PointSize = max(1.0, aSize * (18.0 / -viewPosition.z));
-  vColor = aColor;
-  vDepth = clamp((-viewPosition.z - 2.0) / 12.0, 0.0, 1.0);
+  vec4 worldPosition = uModel * vec4(aPosition, 1.0);
+  vPosition = worldPosition.xyz;
+  vNormal = normalize(mat3(uModel) * aNormal);
+  gl_Position = uProjection * uView * worldPosition;
 }
 `;
 
 const fragmentShader = `
-precision mediump float;
-varying vec3 vColor;
-varying float vDepth;
+precision highp float;
+uniform vec3 uTint;
+varying vec3 vNormal;
+varying vec3 vPosition;
 void main() {
-  vec2 uv = gl_PointCoord - 0.5;
-  float d = length(uv);
-  if (d > 0.5) discard;
-  float glow = 1.0 - smoothstep(0.02, 0.5, d);
-  gl_FragColor = vec4(vColor * (0.72 + glow * 0.8), glow * (0.72 - vDepth * 0.22));
+  vec3 normal = normalize(vNormal);
+  vec3 light = normalize(vec3(-0.55, 0.8, 1.0));
+  float diffuse = max(dot(normal, light), 0.0);
+  vec3 viewDirection = normalize(vec3(0.0, 0.0, 5.0) - vPosition);
+  float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 2.4);
+  float lightValue = 0.28 + diffuse * 0.7 + rim * 0.32;
+  vec3 color = uTint * lightValue;
+  gl_FragColor = vec4(color, 1.0);
 }
 `;
-
-const techNodes = [
-  { name: "React", color: [0.25, 0.78, 0.95], position: [0.0, 1.12, 0.12] },
-  { name: "JavaScript", color: [0.96, 0.78, 0.28], position: [0.92, 0.42, 0.34] },
-  { name: "Node.js", color: [0.45, 0.84, 0.53], position: [0.78, -0.55, 0.28] },
-  { name: "Express", color: [0.75, 0.82, 0.91], position: [0.0, -1.1, 0.25] },
-  { name: "PostgreSQL", color: [0.38, 0.61, 0.92], position: [-0.86, -0.55, 0.32] },
-  { name: "GitHub", color: [0.78, 0.83, 0.9], position: [-0.95, 0.42, 0.3] },
-];
 
 function createShader(gl, type, source) {
   const shader = gl.createShader(type);
@@ -54,15 +44,84 @@ function createShader(gl, type, source) {
   return shader;
 }
 
-function makePerspective(fov, aspect, near, far) {
+function perspective(fov, aspect, near, far) {
   const f = 1 / Math.tan(fov / 2);
   const nf = 1 / (near - far);
   return new Float32Array([
     f / aspect, 0, 0, 0,
     0, f, 0, 0,
     0, 0, (far + near) * nf, -1,
-    0, 0, 2 * far * near * nf, 0,
+    0, 0, 2 * far * near * nf, 0
   ]);
+}
+
+function multiply(a, b) {
+  const out = new Float32Array(16);
+  for (let column = 0; column < 4; column += 1) {
+    for (let row = 0; row < 4; row += 1) {
+      out[column * 4 + row] =
+        a[row] * b[column * 4] +
+        a[4 + row] * b[column * 4 + 1] +
+        a[8 + row] * b[column * 4 + 2] +
+        a[12 + row] * b[column * 4 + 3];
+    }
+  }
+  return out;
+}
+
+function rotation(x, y, z, tx = 0, ty = 0, tz = 0) {
+  const sx = Math.sin(x), cx = Math.cos(x);
+  const sy = Math.sin(y), cy = Math.cos(y);
+  const sz = Math.sin(z), cz = Math.cos(z);
+  const rx = new Float32Array([1,0,0,0, 0,cx,sx,0, 0,-sx,cx,0, 0,0,0,1]);
+  const ry = new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
+  const rz = new Float32Array([cz,sz,0,0, -sz,cz,0,0, 0,0,1,0, 0,0,0,1]);
+  const model = multiply(multiply(rz, ry), rx);
+  model[12] = tx; model[13] = ty; model[14] = tz;
+  return model;
+}
+
+function sphereGeometry(latitudeBands = 48, longitudeBands = 64) {
+  const data = [];
+  for (let lat = 0; lat < latitudeBands; lat += 1) {
+    const a0 = Math.PI * lat / latitudeBands - Math.PI / 2;
+    const a1 = Math.PI * (lat + 1) / latitudeBands - Math.PI / 2;
+    for (let lon = 0; lon < longitudeBands; lon += 1) {
+      const b0 = Math.PI * 2 * lon / longitudeBands;
+      const b1 = Math.PI * 2 * (lon + 1) / longitudeBands;
+      const p = (a, b) => [Math.cos(a) * Math.cos(b), Math.sin(a), Math.cos(a) * Math.sin(b)];
+      const v00 = p(a0, b0), v01 = p(a0, b1), v10 = p(a1, b0), v11 = p(a1, b1);
+      [v00,v10,v01, v01,v10,v11].forEach((v) => data.push(...v, ...v));
+    }
+  }
+  return new Float32Array(data);
+}
+
+function torusGeometry(majorSegments = 112, minorSegments = 12, radius = 1.34, tube = 0.018) {
+  const data = [];
+  for (let i = 0; i < majorSegments; i += 1) {
+    const u0 = i / majorSegments * Math.PI * 2;
+    const u1 = (i + 1) / majorSegments * Math.PI * 2;
+    for (let j = 0; j < minorSegments; j += 1) {
+      const v0 = j / minorSegments * Math.PI * 2;
+      const v1 = (j + 1) / minorSegments * Math.PI * 2;
+      const p = (u, v) => {
+        const c = radius + tube * Math.cos(v);
+        const normal = [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u)];
+        return [[c * Math.cos(u), tube * Math.sin(v), c * Math.sin(u)], normal];
+      };
+      const a = p(u0,v0), b = p(u1,v0), c = p(u0,v1), d = p(u1,v1);
+      [a,b,c, c,b,d].forEach(([position, normal]) => data.push(...position, ...normal));
+    }
+  }
+  return new Float32Array(data);
+}
+
+function makeMesh(gl, data) {
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  return { buffer, count: data.length / 6 };
 }
 
 function ExperienceWorld() {
@@ -70,7 +129,7 @@ function ExperienceWorld() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl", { alpha: true, antialias: true });
+    const gl = canvas?.getContext("webgl", { alpha: true, antialias: true, powerPreference: "low-power" });
     if (!gl) return undefined;
 
     const vs = createShader(gl, gl.VERTEX_SHADER, vertexShader);
@@ -80,143 +139,85 @@ function ExperienceWorld() {
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-
-    const positions = [];
-    const sizes = [];
-    const colors = [];
-    const count = 1100;
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-
-    for (let i = 0; i < count; i += 1) {
-      const y = 1 - (i / (count - 1)) * 2;
-      const radius = Math.sqrt(1 - y * y);
-      const theta = goldenAngle * i;
-      positions.push(Math.cos(theta) * radius * 1.45, y * 1.45, Math.sin(theta) * radius * 1.45);
-      sizes.push(i % 13 === 0 ? 3.4 : 1.15);
-      colors.push(0.18 + (i % 7) * 0.012, 0.58 + (i % 5) * 0.035, 0.82 + (i % 4) * 0.025);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return undefined;
     }
 
-    const nodePositions = techNodes.map((node) => node.position);
-    nodePositions.forEach((point, index) => {
-      positions.push(...point);
-      sizes.push(7.5);
-      colors.push(...techNodes[index].color);
-    });
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    const interleaved = new Float32Array(positions.length / 3 * 7);
-    for (let i = 0; i < positions.length / 3; i += 1) {
-      interleaved.set(positions.slice(i * 3, i * 3 + 3), i * 7);
-      interleaved[i * 7 + 3] = sizes[i];
-      interleaved.set(colors.slice(i * 3, i * 3 + 3), i * 7 + 4);
-    }
-    gl.bufferData(gl.ARRAY_BUFFER, interleaved, gl.STATIC_DRAW);
-
-    const linkVertices = [];
-    nodePositions.forEach((point, index) => {
-      const next = nodePositions[(index + 1) % nodePositions.length];
-      linkVertices.push(...point, ...next);
-      linkVertices.push(...point, 0, 0, 0);
-    });
-    const linkBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, linkBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(linkVertices), gl.STATIC_DRAW);
-
-    const attributes = {
-      position: gl.getAttribLocation(program, "aPosition"),
-      size: gl.getAttribLocation(program, "aSize"),
-      color: gl.getAttribLocation(program, "aColor"),
-    };
-    const uniforms = {
-      projection: gl.getUniformLocation(program, "uProjection"),
-      view: gl.getUniformLocation(program, "uView"),
-      time: gl.getUniformLocation(program, "uTime"),
-    };
+    const sphere = makeMesh(gl, sphereGeometry());
+    const torus = makeMesh(gl, torusGeometry());
+    const positionLocation = gl.getAttribLocation(program, "aPosition");
+    const normalLocation = gl.getAttribLocation(program, "aNormal");
+    const projectionLocation = gl.getUniformLocation(program, "uProjection");
+    const viewLocation = gl.getUniformLocation(program, "uView");
+    const modelLocation = gl.getUniformLocation(program, "uModel");
+    const tintLocation = gl.getUniformLocation(program, "uTint");
 
     let frame = 0;
-    let scrollProgress = 0;
+    let width = 0;
+    let height = 0;
+    let scroll = 0;
     let pointerX = 0;
     let pointerY = 0;
     let targetX = 0;
     let targetY = 0;
-    let width = 0;
-    let height = 0;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.7);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
-
     const updateScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      scrollProgress = max > 0 ? window.scrollY / max : 0;
+      scroll = max > 0 ? window.scrollY / max : 0;
     };
-
     const updatePointer = (event) => {
-      targetX = (event.clientX / window.innerWidth - 0.5) * 0.32;
-      targetY = (event.clientY / window.innerHeight - 0.5) * 0.22;
+      targetX = (event.clientX / window.innerWidth - 0.5) * 0.22;
+      targetY = (event.clientY / window.innerHeight - 0.5) * 0.16;
     };
-
-    const bindAttributes = (stride, hasSize) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.enableVertexAttribArray(attributes.position);
-      gl.vertexAttribPointer(attributes.position, 3, gl.FLOAT, false, stride, 0);
-      if (hasSize) {
-        gl.enableVertexAttribArray(attributes.size);
-        gl.vertexAttribPointer(attributes.size, 1, gl.FLOAT, false, stride, 12);
-        gl.enableVertexAttribArray(attributes.color);
-        gl.vertexAttribPointer(attributes.color, 3, gl.FLOAT, false, stride, 16);
-      } else {
-        gl.disableVertexAttribArray(attributes.size);
-        gl.vertexAttrib1f(attributes.size, 1.4);
-        gl.disableVertexAttribArray(attributes.color);
-        gl.vertexAttrib3f(attributes.color, 0.12, 0.52, 0.72);
-      }
+    const drawMesh = (mesh, model, tint) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+      gl.enableVertexAttribArray(positionLocation);
+      gl.enableVertexAttribArray(normalLocation);
+      gl.vertexAttribPointer(positionLocation, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 24, 12);
+      gl.uniformMatrix4fv(modelLocation, false, model);
+      gl.uniform3fv(tintLocation, tint);
+      gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     };
 
     const render = (time) => {
       const seconds = time * 0.001;
       pointerX += (targetX - pointerX) * 0.035;
       pointerY += (targetY - pointerY) * 0.035;
-      const rotation = (reducedMotion ? 0 : seconds * 0.075) + scrollProgress * Math.PI * 1.55;
-      const tilt = Math.sin(scrollProgress * Math.PI * 2) * 0.16 + pointerY;
-      const cameraDistance = 5.3 + Math.sin(scrollProgress * Math.PI) * 0.55;
-      const projection = makePerspective(Math.PI / 3.1, width / Math.max(height, 1), 0.1, 40);
+      const motion = reducedMotion ? 0 : seconds * 0.12;
+      const turn = motion + scroll * Math.PI * 1.6;
+      const tilt = pointerY + Math.sin(scroll * Math.PI * 2) * 0.12;
+      const projection = perspective(Math.PI / 3.2, width / Math.max(height, 1), 0.1, 40);
       const view = new Float32Array([
-        Math.cos(rotation + pointerX), 0, Math.sin(rotation + pointerX), 0,
-        Math.sin(tilt) * Math.sin(rotation), Math.cos(tilt), -Math.sin(tilt) * Math.cos(rotation), 0,
-        -Math.cos(tilt) * Math.sin(rotation), Math.sin(tilt), Math.cos(tilt) * Math.cos(rotation), 0,
-        0, 0, -cameraDistance, 1,
+        1,0,0,0, 0,Math.cos(tilt),Math.sin(tilt),0, 0,-Math.sin(tilt),Math.cos(tilt),0,
+        -0.28,0,-5.1,1
       ]);
-
-      gl.clearColor(0.025, 0.045, 0.085, 0);
+      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(program);
-      gl.uniformMatrix4fv(uniforms.projection, false, projection);
-      gl.uniformMatrix4fv(uniforms.view, false, view);
-      gl.uniform1f(uniforms.time, reducedMotion ? 0 : seconds);
+      gl.uniformMatrix4fv(projectionLocation, false, projection);
+      gl.uniformMatrix4fv(viewLocation, false, view);
 
-      bindAttributes(28, true);
-      gl.drawArrays(gl.POINTS, 0, positions.length / 3);
-
-      gl.bindBuffer(gl.ARRAY_BUFFER, linkBuffer);
-      gl.disableVertexAttribArray(attributes.size);
-      gl.vertexAttrib1f(attributes.size, 1.1);
-      gl.disableVertexAttribArray(attributes.color);
-      gl.vertexAttrib3f(attributes.color, 0.08, 0.4, 0.62);
-      gl.enableVertexAttribArray(attributes.position);
-      gl.vertexAttribPointer(attributes.position, 3, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.LINES, 0, linkVertices.length / 3);
+      drawMesh(sphere, rotation(tilt * 0.6, turn, motion * 0.3, 0, 0, 0), [0.56, 0.58, 0.53]);
+      drawMesh(torus, rotation(0.72 + pointerY, turn * 0.62, 0.38, 0, 0, 0), [0.61, 0.34, 0.23]);
+      drawMesh(torus, rotation(1.18, -turn * 0.46, -0.56, 0, 0, 0), [0.37, 0.43, 0.37]);
+      drawMesh(torus, rotation(-0.42, turn * 0.28, 0.94, 0, 0, 0), [0.72, 0.67, 0.56]);
 
       if (!reducedMotion) frame = window.requestAnimationFrame(render);
     };
@@ -233,8 +234,8 @@ function ExperienceWorld() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("pointermove", updatePointer);
-      gl.deleteBuffer(buffer);
-      gl.deleteBuffer(linkBuffer);
+      gl.deleteBuffer(sphere.buffer);
+      gl.deleteBuffer(torus.buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
@@ -245,7 +246,6 @@ function ExperienceWorld() {
     <div className="experience-world" aria-hidden="true">
       <canvas ref={canvasRef} className="experience-world__canvas" />
       <div className="experience-world__vignette" />
-      <div className="experience-world__grain" />
     </div>
   );
 }
