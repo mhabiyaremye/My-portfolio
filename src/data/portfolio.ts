@@ -5,7 +5,6 @@ export const profile = {
   email: "mhabiyaremye22@gmail.com",
   github: "https://github.com/mhabiyaremye",
   linkedin: "https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/",
-  whatsapp: "https://wa.me/250780602555",
   introduction:
     "I work across IT support and software development, helping people use technology confidently while building practical systems that make everyday work more reliable.",
   about:

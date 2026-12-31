@@ -9,7 +9,7 @@ test("renders the portfolio and its main sections", async ({ page }) => {
     "Technology should feel",
   );
 
-  for (const section of ["about", "capabilities", "work", "experience", "contact"]) {
+  for (const section of ["about", "capabilities", "work", "experience", "credentials", "contact"]) {
     await expect(page.locator(`#${section}`)).toBeAttached();
   }
 
@@ -279,15 +279,35 @@ test("shows verified project source links and does not invent links for unlinked
   await expect(jibu.getByRole("link")).toHaveCount(0);
 });
 
-test("restores the LinkedIn profile link in contact and footer areas", async ({ page }) => {
+test("shows social profile icons only in the contact section", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /LinkedIn/ }).first())
-    .toHaveAttribute("href", "https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/");
+  const contact = page.locator("#contact");
+  await expect(contact.getByRole("link", { name: "GitHub profile" })).toHaveAttribute("href", "https://github.com/mhabiyaremye");
+  await expect(contact.getByRole("link", { name: "LinkedIn profile" })).toHaveAttribute("href", "https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/");
+  await expect(contact.getByRole("link", { name: "Send email" })).toHaveAttribute("href", "mailto:mhabiyaremye22@gmail.com");
+  await expect(contact.getByRole("link", { name: /WhatsApp/i })).toHaveCount(0);
+  await expect(page.locator(".site-footer a")).toHaveCount(0);
+  await expect(page.locator(".site-footer")).toContainText("©");
+  await expect(page.locator(".site-footer")).toContainText("Habiyaremye Mustakim");
 });
 
 
-test("restores the original public WhatsApp contact link", async ({ page }) => {
+test("contact form has required fields and Netlify Forms delivery markup", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /WhatsApp/ }).first())
-    .toHaveAttribute("href", "https://wa.me/250780602555");
+  const form = page.locator('form[name="contact"]');
+  await expect(form).toHaveAttribute("method", "POST");
+  await expect(form).toHaveAttribute("data-netlify", "true");
+  await expect(form).toHaveAttribute("action", "/contact-success/");
+  await expect(form.locator('input[name="form-name"]')).toHaveValue("contact");
+  await expect(form.getByLabel("Your name")).toHaveAttribute("required", "");
+  await expect(form.getByLabel("Email address")).toHaveAttribute("type", "email");
+  await expect(form.getByLabel("What is this about?")).toHaveAttribute("required", "");
+  await expect(form.getByLabel("Message")).toHaveAttribute("required", "");
+  await expect(form.getByRole("button", { name: /Send message/ })).toBeVisible();
+});
+
+test("contact success page is available as the form destination", async ({ page }) => {
+  await page.goto("/contact-success/");
+  await expect(page.getByRole("heading", { name: /Your message is on its way/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Back to the portfolio/i })).toHaveAttribute("href", "/#contact");
 });

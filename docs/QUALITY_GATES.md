@@ -12,6 +12,9 @@ The Playwright suite verifies:
 - Main page title, hero heading, section presence, and the selected project names.
 - Primary navigation and anchor navigation, including the separate credentials section.
 - Full-name header identity and custom geometric lettermark.
+- Contact section has accessible icon-only GitHub, LinkedIn and email links; no WhatsApp link is rendered without a confirmed destination.
+- Footer contains only the copyright line and no repeated social links.
+- Contact form includes required fields, Netlify Forms detection attributes, spam honeypot and a real success destination.
 - Keyboard skip-link access and semantic document landmarks.
 - Accessible names for links and a single primary heading.
 - Canonical URL, Open Graph metadata, and Twitter card metadata.
