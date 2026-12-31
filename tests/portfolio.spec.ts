@@ -282,5 +282,12 @@ test("shows verified project source links and does not invent links for unlinked
 test("restores the LinkedIn profile link in contact and footer areas", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /LinkedIn/ }).first())
-    .toHaveAttribute("href", "https://rw.linkedin.com/in/habiyaremye-mustakim-88b61622b");
+    .toHaveAttribute("href", "https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/");
+});
+
+
+test("restores the original public WhatsApp contact link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /WhatsApp/ }).first())
+    .toHaveAttribute("href", "https://wa.me/250780602555");
 });
