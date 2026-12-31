@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+test("renders the portfolio and its main sections", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page).toHaveTitle(/Habiyaremye Mustakim/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Technology should feel",
+  );
+
+  for (const section of ["about", "capabilities", "work", "experience", "contact"]) {
+    await expect(page.locator(`#${section}`)).toBeAttached();
+  }
+
+  for (const project of [
+    "Fleet Master Rwanda",
+    "Nexbridge HelpDesk",
+    "BANANA Motorcycle Leasing",
+    "Jibu Rwanda Quality Hub",
+  ]) {
+    await expect(page.getByRole("heading", { name: project })).toBeVisible();
+  }
+});
+
+test("primary navigation moves to the selected section", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Selected work" }).click();
+
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.getByRole("heading", { name: /working software/ })).toBeVisible();
+});
+
+test("skip navigation is the first keyboard stop", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+});
+
+test("reduced-motion preference uses the static scene", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  await expect(page.locator(".scene-fallback--standalone")).toBeVisible();
+});
+
+test("mobile layout does not overflow horizontally", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(documentWidth).toBeLessThanOrEqual(390);
+});
