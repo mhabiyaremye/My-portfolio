@@ -9,7 +9,6 @@ import ProjectsSection from "./components/projects/project";
 import ExperienceSection from "./components/experience/experience";
 import ContactSection from "./components/contact/contact";
 import Footer from "./components/footer/footer";
-import ExperienceWorld from "./components/experience-world/experience-world";
 
 const sectionIds = ["home", "about", "skills", "projects", "experience", "contact"];
 
@@ -32,7 +31,6 @@ function App() {
 
   return (
     <div id="top" className="portfolio-world-page">
-      <ExperienceWorld />
       <Navbar activeSection={activeSection} />
       <main className="portfolio-content">
         <HeroSection />
