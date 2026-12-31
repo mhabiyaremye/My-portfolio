@@ -97,7 +97,7 @@ function sphereGeometry(latitudeBands = 48, longitudeBands = 64) {
   return new Float32Array(data);
 }
 
-function torusGeometry(majorSegments = 112, minorSegments = 12, radius = 1.34, tube = 0.018) {
+function torusGeometry(majorSegments = 112, minorSegments = 14, radius = 1.48, tube = 0.032) {
   const data = [];
   for (let i = 0; i < majorSegments; i += 1) {
     const u0 = i / majorSegments * Math.PI * 2;
@@ -112,6 +112,37 @@ function torusGeometry(majorSegments = 112, minorSegments = 12, radius = 1.34, t
       };
       const a = p(u0,v0), b = p(u1,v0), c = p(u0,v1), d = p(u1,v1);
       [a,c,b, c,d,b].forEach(([position, normal]) => data.push(...position, ...normal));
+    }
+  }
+  return new Float32Array(data);
+}
+
+function sphereGridGeometry(latitudeLines = 13, longitudeLines = 20, segments = 72, radius = 1.012) {
+  const data = [];
+  const point = (latitude, longitude) => {
+    const normal = [
+      Math.cos(latitude) * Math.cos(longitude),
+      Math.sin(latitude),
+      Math.cos(latitude) * Math.sin(longitude)
+    ];
+    return [normal.map((value) => value * radius), normal];
+  };
+
+  for (let lat = 1; lat < latitudeLines; lat += 1) {
+    const latitude = Math.PI * (lat / latitudeLines - 0.5);
+    for (let step = 0; step < segments; step += 1) {
+      const a = point(latitude, step / segments * Math.PI * 2);
+      const b = point(latitude, (step + 1) / segments * Math.PI * 2);
+      data.push(...a[0], ...a[1], ...b[0], ...b[1]);
+    }
+  }
+
+  for (let lon = 0; lon < longitudeLines; lon += 1) {
+    const longitude = lon / longitudeLines * Math.PI * 2;
+    for (let step = 0; step < segments; step += 1) {
+      const a = point(Math.PI * (step / segments - 0.5), longitude);
+      const b = point(Math.PI * ((step + 1) / segments - 0.5), longitude);
+      data.push(...a[0], ...a[1], ...b[0], ...b[1]);
     }
   }
   return new Float32Array(data);
@@ -202,12 +233,12 @@ function ExperienceWorld() {
       const projection = perspective(Math.PI / 3.2, width / Math.max(height, 1), 0.1, 40);
       const view = new Float32Array([
         1,0,0,0, 0,Math.cos(tilt),Math.sin(tilt),0, 0,-Math.sin(tilt),Math.cos(tilt),0,
-        -0.28,0,-5.1,1
+        -0.92,0,-5.1,1
       ]);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
-      gl.enable(gl.CULL_FACE);
+      gl.disable(gl.CULL_FACE);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(program);
