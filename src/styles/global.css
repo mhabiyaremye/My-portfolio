@@ -105,7 +105,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 .timeline-company { margin-bottom: .8rem !important; color: var(--olive) !important; }
 .education-row { display: grid; grid-template-columns: minmax(10rem, .55fr) minmax(0, 1fr); gap: 2rem; padding-top: 2rem; }
 .education-row > div { display: grid; gap: .3rem; }
-.education-row > div span { color: var(--muted); font-size: .8rem; }
+.education-row > div span { color: var(--muted); font-size: .8rem; }\n.certification-row { display: grid; grid-template-columns: minmax(10rem, .55fr) minmax(0, 1fr); gap: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n.certification-row ul { display: grid; gap: .55rem; margin: 0; padding: 0; color: var(--muted); font-size: .8rem; list-style: none; }\n.certification-row li::before { content: "↗"; margin-right: .65rem; color: var(--terracotta); }
 .contact-section { display: grid; grid-template-columns: minmax(8rem, .28fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 8rem); padding-block: clamp(7rem, 13vw, 13rem); background: var(--ink); color: var(--paper); }
 .contact-section .section-kicker, .contact-section .section-overline { color: #aaa99e; }
 .contact-section .section-kicker span:first-child { color: #d08a6b; }
@@ -145,7 +145,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
   .card-index { margin-bottom: 1.5rem; }
   .project-card { grid-template-columns: minmax(0, 1fr); gap: .8rem; padding-block: 1.8rem; }
   .project-arrow { display: none; }
-  .timeline-item, .education-row { grid-template-columns: 1fr; gap: .8rem; }
+  .timeline-item, .education-row, .certification-row { grid-template-columns: 1fr; gap: .8rem; }
   .contact-links { margin-top: 3.5rem; }
   .site-footer { flex-wrap: wrap; padding-block: 1.5rem; }
   .site-footer > span:nth-child(2) { display: none; }
