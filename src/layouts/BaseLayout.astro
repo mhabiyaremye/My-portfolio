@@ -11,7 +11,7 @@ const {
   description = "The portfolio of Habiyaremye Mustakim, an IT support technician and software developer based in Kigali, Rwanda.",
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://mustakim-dev-portfolio.netlify.app");
 ---
 <!doctype html>
 <html lang="en">
