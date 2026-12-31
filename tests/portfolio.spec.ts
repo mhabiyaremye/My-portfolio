@@ -51,6 +51,11 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(documentWidth).toBeLessThanOrEqual(390);
+
+  const sceneOpacity = await page.locator(".experience-scene").evaluate(
+    (element) => Number(getComputedStyle(element).opacity),
+  );
+  expect(sceneOpacity).toBeLessThanOrEqual(0.15);
 });
 
 test("mounts the 3D scene and follows section changes", async ({ page }) => {
