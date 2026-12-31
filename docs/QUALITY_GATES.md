@@ -11,12 +11,29 @@ A narrowly scoped lockfile-refresh job runs on pushes to `rebuild/astro-typescri
 The Playwright suite verifies:
 - Main page title, hero heading, section presence, and project names.
 - Primary navigation and anchor navigation.
-- Keyboard skip-link access.
+- Keyboard skip-link access and semantic document landmarks.
+- Accessible names for links and a single primary heading.
+- Canonical URL, Open Graph metadata, and Twitter card metadata.
 - Reduced-motion static scene fallback.
+- WebGL initialization failure and static fallback availability.
+- WebGL context-loss handling and restoration of rendering.
 - Mobile viewport layout without horizontal overflow and with restrained 3D prominence.
 - 3D renderer mounting and scene-state changes when scrolling between sections.
 - Desktop and mobile visual-review screenshots.
 - WCAG AA contrast for muted and accent text tokens on light surfaces.
+- Netlify build, publish, security-header, and no-unnecessary-SPA-redirect configuration.
+
+## 3D resilience and efficiency
+
+The 3D scene is decorative and must never block access to the portfolio content. It dynamically imports Three.js after idle hydration, pauses while the document is hidden, respects reduced-motion preferences, and caps device pixel ratio. If WebGL initialization fails or its graphics context is lost, the static CSS scene remains available. Orbiting elements share geometry and materials, and teardown disposes each unique GPU resource once.
+
+Automated context-loss tests simulate browser events. They do not replace testing on actual devices and graphics drivers.
+
+## Netlify configuration
+
+The repository configures a static Astro build with `npm run build`, publishes `dist`, and selects Node 24. Global security headers are defined in `netlify.toml`; hashed Astro assets receive long-lived immutable caching. No SPA fallback redirect is configured because this is a static portfolio with no client-side route system. Anchor links and the static root page do not require rewrite rules.
+
+Repository configuration does not prove the connected Netlify site's dashboard settings, linked repository, production branch, environment variables, domain, or deploy permissions. Those account-level settings must be reviewed in Netlify without triggering a deploy.
 
 ## Required review
 
@@ -31,4 +48,4 @@ The Playwright suite verifies:
 
 ## Remaining release checks
 
-Automated Chromium checks are not a substitute for a real-device visual review. Test on desktop and mobile hardware, inspect the 3D scene's frame rate and memory use, verify WebGL fallback behaviour on a device without WebGL, and check page performance before release.
+Automated Chromium checks are not a substitute for a real-device visual review. Test on desktop and mobile hardware, inspect 3D frame rate and memory use on representative low-powered devices, and verify social previews using external metadata validators. Review the actual Netlify site settings separately. Do not deploy as part of this review.
