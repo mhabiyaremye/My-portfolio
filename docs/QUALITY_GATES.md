@@ -2,9 +2,9 @@
 
 ## Pull request checks
 
-The GitHub Actions workflow runs on pull requests targeting `main` and on pushes to `main` and rebuild branches. It installs dependencies, runs Astro diagnostics, and creates a production build.
+The GitHub Actions workflow runs on pull requests targeting `main` and on pushes to `main` and rebuild branches. If the branch has no npm lockfile yet, CI bootstraps one on the source branch in a dedicated commit. All subsequent dependency installation uses `npm ci` against the committed lockfile before Astro diagnostics and the production build.
 
-During the initial framework migration, CI exports the generated npm lockfile as a short-lived artifact so it can be reviewed and committed. The temporary `npm install` bootstrap step will be replaced by `npm ci` as soon as the generated lockfile is checked in.
+The workflow's write permission is used only for this one-time lockfile bootstrap on the checked-out source branch. It does not write to `main` from a pull-request run. Review the resulting lockfile commit and dependency graph as part of the pull request.
 
 ## Merge policy
 
