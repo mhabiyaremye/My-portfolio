@@ -23,11 +23,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: portfolio-lockfile-refresh-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - name: Check out the rebuild branch
         uses: actions/checkout@v4
         with:
           ref: rebuild/astro-typescript-foundation
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -44,7 +48,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           git commit -m "chore: refresh npm lockfile [skip ci]"
-          git push origin HEAD:refs/heads/rebuild/astro-typescript-foundation
+          for attempt in 1 2 3; do
+            git fetch origin rebuild/astro-typescript-foundation
+            git rebase origin/rebuild/astro-typescript-foundation
+            if git push origin HEAD:refs/heads/rebuild/astro-typescript-foundation; then
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 2))
+          done
+          echo "Could not push the lockfile update after three attempts."
+          exit 1
 
   verify:
     if: ${{ always() && (needs.refresh-lockfile.result == 'success' || needs.refresh-lockfile.result == 'skipped') }}
