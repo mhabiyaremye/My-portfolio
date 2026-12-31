@@ -113,7 +113,7 @@ test("Netlify static build and security headers are configured without SPA redir
   expect(config).toContain('Referrer-Policy = "strict-origin-when-cross-origin"');
   expect(config).toContain('Permissions-Policy = "camera=(), microphone=(), geolocation=()"');
   expect(config).toContain('for = "/_astro/*"');
-  expect(config).not.toMatch(/^\\s*\\[\\[redirects\\]\\]/m);
+  expect(config).not.toMatch(/^\s*\[\[redirects\]\]/m);
 });
 
 test("document landmarks and interactive links have accessible names", async ({ page }) => {
