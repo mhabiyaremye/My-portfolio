@@ -17,7 +17,7 @@ void main() {
 `;
 
 const fragmentShader = `
-precision highp float;
+precision mediump float;
 uniform vec3 uTint;
 varying vec3 vNormal;
 varying vec3 vPosition;
