@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";\nimport type { RefObject } from "react";
 import type { Group } from "three";
 import * as THREE from "three";
 
@@ -29,7 +29,7 @@ const orbitPositions = Array.from({ length: 18 }, (_, index) => {
   ] as [number, number, number];
 });
 
-function Sculpture({ mood, pointer }: { mood: SceneMood; pointer: React.RefObject<PointerPosition> }) {
+function Sculpture({ mood, pointer }: { mood: SceneMood; pointer: RefObject<PointerPosition> }) {
   const sculpture = useRef<Group>(null);
   const rings = useRef<Group>(null);
   const target = sceneTargets[mood];
