@@ -86,3 +86,8 @@ export const education = {
   institution: "University of Kigali",
   result: "CGPA 3.6",
 };
+
+export const certifications = [
+  "IBM Data Analytics Essentials — badge",
+  "Microsoft 365 Cloud Basics, Pricing, Licensing & Support — certificate",
+];
