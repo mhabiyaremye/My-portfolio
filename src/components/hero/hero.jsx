@@ -59,7 +59,8 @@ function HeroSection() {
 
       <div
         className="hero-visual hero-constellation"
-        aria-label="Interactive visual representing software, systems, and operations"
+        role="img"
+        aria-label="An animated constellation with a personal HM monogram and floating project cards representing software, systems, and operations"
         onPointerMove={handlePointerMove}
         onPointerLeave={resetPointer}
         style={{
