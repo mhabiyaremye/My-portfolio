@@ -181,7 +181,7 @@ function ExperienceWorld() {
     const gl = canvas?.getContext("webgl", {
       alpha: true,
       antialias: true,
-      powerPreference: "high-performance",
+      powerPreference: "low-power",
     });
     if (!gl) return undefined;
 
@@ -220,7 +220,7 @@ function ExperienceWorld() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(canvas.clientWidth, 1);
       height = Math.max(canvas.clientHeight, 1);
       canvas.width = Math.round(width * ratio);
