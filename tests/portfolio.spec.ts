@@ -157,7 +157,7 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   await expect(page.locator(".experience-scene")).toBeHidden();
   await expect(page.locator(".scene-fallback")).toBeHidden();
 
-  const menuToggle = page.getByRole("button", { name: "Toggle site navigation" });
+  const menuToggle = page.locator(".primary-nav-menu > summary");
   await expect(menuToggle).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
   await menuToggle.click();
