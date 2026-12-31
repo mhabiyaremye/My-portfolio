@@ -25,7 +25,7 @@ The Playwright suite verifies:
 
 ## 3D resilience and efficiency
 
-The 3D scene is decorative and must never block access to the portfolio content. It dynamically imports Three.js after idle hydration, pauses while the document is hidden, respects reduced-motion preferences, and caps device pixel ratio. If WebGL initialization fails or its graphics context is lost, the static CSS scene remains available. Orbiting elements share geometry and materials, and teardown disposes each unique GPU resource once.
+The 3D scene is decorative and must never block access to the portfolio content. It dynamically imports Three.js after idle hydration, pauses while the document is hidden, respects reduced-motion preferences, caps device pixel ratio, and targets 30 fps on devices reporting four or fewer CPU cores or 4 GB or less of device memory (60 fps otherwise). Lower-powered devices also disable antialiasing and use a 1.0 pixel ratio cap. If WebGL initialization fails or its graphics context is lost, the static CSS scene remains available. Orbiting elements share geometry and materials, and teardown disposes each unique GPU resource once.
 
 Automated context-loss tests simulate browser events. They do not replace testing on actual devices and graphics drivers.
 
@@ -33,7 +33,7 @@ Automated context-loss tests simulate browser events. They do not replace testin
 
 The repository configures a static Astro build with `npm run build`, publishes `dist`, and selects Node 24. Global security headers are defined in `netlify.toml`; hashed Astro assets receive long-lived immutable caching. No SPA fallback redirect is configured because this is a static portfolio with no client-side route system. Anchor links and the static root page do not require rewrite rules.
 
-Repository configuration does not prove the connected Netlify site's dashboard settings, linked repository, production branch, environment variables, domain, or deploy permissions. Those account-level settings must be reviewed in Netlify without triggering a deploy.
+Netlify's file-based configuration takes precedence over conflicting values in the site's UI. Repository configuration does not prove the connected Netlify site's dashboard settings, linked repository, production branch, environment variables, domain, or deploy permissions. Those account-level settings must be reviewed in Netlify without triggering a deploy.
 
 ## Required review
 
