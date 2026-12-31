@@ -17,13 +17,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  refresh-lockfile:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/rebuild/astro-typescript-foundation' }}
+    name: Refresh dependency lockfile
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the rebuild branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/astro-typescript-foundation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Update the lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile changes when needed
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: refresh npm lockfile [skip ci]"
+          git push origin HEAD:refs/heads/rebuild/astro-typescript-foundation
+
   verify:
+    if: ${{ always() && (needs.refresh-lockfile.result == 'success' || needs.refresh-lockfile.result == 'skipped') }}
+    needs: [refresh-lockfile]
     name: Type diagnostics and production build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out the source branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
