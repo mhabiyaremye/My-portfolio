@@ -1,4 +1,5 @@
 import "./hero.css";
+import ExperienceWorld from "../experience-world/experience-world";
 
 function HeroSection() {
   return (
@@ -21,9 +22,8 @@ function HeroSection() {
           <span className="role-date">11 NOVEMBER 2026 — PRESENT</span>
         </div>
       </div>
-      <div className="hero-spatial-note" aria-hidden="true">
-        <span>Curiosity, craft<br />and useful technology.</span>
-        <span className="hero-spatial-line"></span>
+      <div className="hero-artwork" aria-label="Interactive three-dimensional artwork">
+        <ExperienceWorld />
       </div>
       <a className="hero-scroll-cue" href="#about"><span>SCROLL TO EXPLORE</span><span aria-hidden="true">↓</span></a>
     </section>
