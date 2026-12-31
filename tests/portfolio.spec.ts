@@ -63,3 +63,21 @@ test("mounts the 3D scene and follows section changes", async ({ page }) => {
   await page.locator("#work").scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute("data-active-scene", "work");
 });
+
+test("captures desktop and mobile visual review screenshots", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.screenshot({
+    path: testInfo.outputPath("portfolio-desktop.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: testInfo.outputPath("portfolio-mobile.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+});
