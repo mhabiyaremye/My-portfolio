@@ -1,40 +1,42 @@
 import { useEffect, useRef } from "react";
 
-const vertexShader = `
-attribute vec3 aPosition;
-attribute vec3 aNormal;
-uniform mat4 uProjection;
-uniform mat4 uView;
-uniform mat4 uModel;
-varying vec3 vNormal;
-varying vec3 vPosition;
-void main() {
-  vec4 worldPosition = uModel * vec4(aPosition, 1.0);
-  vPosition = worldPosition.xyz;
-  vNormal = normalize(mat3(uModel) * aNormal);
-  gl_Position = uProjection * uView * worldPosition;
-}
-`;
+const vertexShader = [
+  "attribute vec3 aPosition;",
+  "attribute vec3 aNormal;",
+  "uniform mat4 uProjection;",
+  "uniform mat4 uView;",
+  "uniform mat4 uModel;",
+  "varying vec3 vNormal;",
+  "varying vec3 vPosition;",
+  "void main() {",
+  "  vec4 worldPosition = uModel * vec4(aPosition, 1.0);",
+  "  vPosition = worldPosition.xyz;",
+  "  vNormal = normalize(mat3(uModel) * aNormal);",
+  "  gl_Position = uProjection * uView * worldPosition;",
+  "}",
+].join("\n");
 
-const fragmentShader = `
-precision mediump float;
-uniform vec3 uTint;
-varying vec3 vNormal;
-varying vec3 vPosition;
-void main() {
-  vec3 normal = normalize(vNormal);
-  vec3 light = normalize(vec3(-0.55, 0.8, 1.0));
-  float diffuse = max(dot(normal, light), 0.0);
-  vec3 viewDirection = normalize(vec3(0.0, 0.0, 5.0) - vPosition);
-  float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 2.4);
-  float lightValue = 0.28 + diffuse * 0.7 + rim * 0.32;
-  vec3 color = uTint * lightValue;
-  gl_FragColor = vec4(color, 1.0);
-}
-`;
+const fragmentShader = [
+  "precision mediump float;",
+  "uniform vec3 uTint;",
+  "varying vec3 vNormal;",
+  "varying vec3 vPosition;",
+  "void main() {",
+  "  vec3 normal = normalize(vNormal);",
+  "  vec3 lightDirection = normalize(vec3(-0.65, 0.85, 1.2));",
+  "  vec3 viewDirection = normalize(vec3(0.0, 0.0, 6.0) - vPosition);",
+  "  float diffuse = max(dot(normal, lightDirection), 0.0);",
+  "  float specular = pow(max(dot(reflect(-lightDirection, normal), viewDirection), 0.0), 28.0);",
+  "  float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 2.2);",
+  "  vec3 color = uTint * (0.3 + diffuse * 0.72) + vec3(0.92, 0.78, 0.58) * specular * 0.62;",
+  "  color += uTint * rim * 0.28;",
+  "  gl_FragColor = vec4(color, 1.0);",
+  "}",
+].join("\n");
 
 function createShader(gl, type, source) {
   const shader = gl.createShader(type);
+  if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
@@ -51,7 +53,7 @@ function perspective(fov, aspect, near, far) {
     f / aspect, 0, 0, 0,
     0, f, 0, 0,
     0, 0, (far + near) * nf, -1,
-    0, 0, 2 * far * near * nf, 0
+    0, 0, 2 * far * near * nf, 0,
   ]);
 }
 
@@ -69,86 +71,102 @@ function multiply(a, b) {
   return out;
 }
 
-function rotation(x, y, z, tx = 0, ty = 0, tz = 0) {
+function rotation(x, y, z) {
   const sx = Math.sin(x), cx = Math.cos(x);
   const sy = Math.sin(y), cy = Math.cos(y);
   const sz = Math.sin(z), cz = Math.cos(z);
-  const rx = new Float32Array([1,0,0,0, 0,cx,sx,0, 0,-sx,cx,0, 0,0,0,1]);
-  const ry = new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
-  const rz = new Float32Array([cz,sz,0,0, -sz,cz,0,0, 0,0,1,0, 0,0,0,1]);
-  const model = multiply(multiply(rz, ry), rx);
-  model[12] = tx; model[13] = ty; model[14] = tz;
-  return model;
+  const rx = new Float32Array([1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1]);
+  const ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
+  const rz = new Float32Array([cz, sz, 0, 0, -sz, cz, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  return multiply(multiply(rz, ry), rx);
 }
 
-function sphereGeometry(latitudeBands = 48, longitudeBands = 64) {
-  const data = [];
-  for (let lat = 0; lat < latitudeBands; lat += 1) {
-    const a0 = Math.PI * lat / latitudeBands - Math.PI / 2;
-    const a1 = Math.PI * (lat + 1) / latitudeBands - Math.PI / 2;
-    for (let lon = 0; lon < longitudeBands; lon += 1) {
-      const b0 = Math.PI * 2 * lon / longitudeBands;
-      const b1 = Math.PI * 2 * (lon + 1) / longitudeBands;
-      const p = (a, b) => [Math.cos(a) * Math.cos(b), Math.sin(a), Math.cos(a) * Math.sin(b)];
-      const v00 = p(a0, b0), v01 = p(a0, b1), v10 = p(a1, b0), v11 = p(a1, b1);
-      [v00,v10,v01, v01,v10,v11].forEach((v) => data.push(...v, ...v));
-    }
-  }
-  return new Float32Array(data);
+function subtract(a, b) {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }
 
-function torusGeometry(majorSegments = 112, minorSegments = 14, radius = 1.48, tube = 0.032) {
-  const data = [];
-  for (let i = 0; i < majorSegments; i += 1) {
-    const u0 = i / majorSegments * Math.PI * 2;
-    const u1 = (i + 1) / majorSegments * Math.PI * 2;
-    for (let j = 0; j < minorSegments; j += 1) {
-      const v0 = j / minorSegments * Math.PI * 2;
-      const v1 = (j + 1) / minorSegments * Math.PI * 2;
-      const p = (u, v) => {
-        const c = radius + tube * Math.cos(v);
-        const normal = [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u)];
-        return [[c * Math.cos(u), tube * Math.sin(v), c * Math.sin(u)], normal];
-      };
-      const a = p(u0,v0), b = p(u1,v0), c = p(u0,v1), d = p(u1,v1);
-      [a,c,b, c,d,b].forEach(([position, normal]) => data.push(...position, ...normal));
-    }
-  }
-  return new Float32Array(data);
+function normalize(vector) {
+  const length = Math.hypot(...vector) || 1;
+  return vector.map((value) => value / length);
 }
 
-function sphereGridGeometry(latitudeLines = 13, longitudeLines = 20, segments = 72, radius = 1.012) {
+function cross(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+function knotGeometry(segments = 240, sides = 20, tubeRadius = 0.105) {
   const data = [];
-  const point = (latitude, longitude) => {
-    const normal = [
-      Math.cos(latitude) * Math.cos(longitude),
-      Math.sin(latitude),
-      Math.cos(latitude) * Math.sin(longitude)
+  const point = (t) => {
+    const wave = 2 + Math.cos(3 * t);
+    return [
+      wave * Math.cos(2 * t) * 0.48,
+      wave * Math.sin(2 * t) * 0.48,
+      Math.sin(3 * t) * 0.48,
     ];
-    return [normal.map((value) => value * radius), normal];
   };
 
-  for (let lat = 1; lat < latitudeLines; lat += 1) {
-    const latitude = Math.PI * (lat / latitudeLines - 0.5);
-    for (let step = 0; step < segments; step += 1) {
-      const a = point(latitude, step / segments * Math.PI * 2);
-      const b = point(latitude, (step + 1) / segments * Math.PI * 2);
-      data.push(...a[0], ...a[1], ...b[0], ...b[1]);
-    }
-  }
-
-  for (let lon = 0; lon < longitudeLines; lon += 1) {
-    const longitude = lon / longitudeLines * Math.PI * 2;
-    for (let step = 0; step < segments; step += 1) {
-      const a = point(Math.PI * (step / segments - 0.5), longitude);
-      const b = point(Math.PI * ((step + 1) / segments - 0.5), longitude);
-      data.push(...a[0], ...a[1], ...b[0], ...b[1]);
+  for (let i = 0; i < segments; i += 1) {
+    const t0 = (i / segments) * Math.PI * 2;
+    const t1 = ((i + 1) / segments) * Math.PI * 2;
+    const buildRing = (t) => {
+      const center = point(t);
+      const tangent = normalize(subtract(point(t + 0.001), point(t - 0.001)));
+      const reference = Math.abs(tangent[2]) > 0.92 ? [0, 1, 0] : [0, 0, 1];
+      const normal = normalize(cross(tangent, reference));
+      const binormal = normalize(cross(tangent, normal));
+      return Array.from({ length: sides + 1 }, (_, side) => {
+        const angle = (side / sides) * Math.PI * 2;
+        const radial = [
+          normal[0] * Math.cos(angle) + binormal[0] * Math.sin(angle),
+          normal[1] * Math.cos(angle) + binormal[1] * Math.sin(angle),
+          normal[2] * Math.cos(angle) + binormal[2] * Math.sin(angle),
+        ];
+        return {
+          position: center.map((value, axis) => value + radial[axis] * tubeRadius),
+          normal: radial,
+        };
+      });
+    };
+    const ringA = buildRing(t0);
+    const ringB = buildRing(t1);
+    for (let side = 0; side < sides; side += 1) {
+      const a = ringA[side], b = ringA[side + 1];
+      const c = ringB[side], d = ringB[side + 1];
+      [a, c, b, b, c, d].forEach((vertex) => data.push(...vertex.position, ...vertex.normal));
     }
   }
   return new Float32Array(data);
 }
 
-function makeMesh(gl, data) {
+function torusGeometry(majorSegments = 160, minorSegments = 10, radius = 1.62, tube = 0.012) {
+  const data = [];
+  for (let i = 0; i < majorSegments; i += 1) {
+    const u0 = (i / majorSegments) * Math.PI * 2;
+    const u1 = ((i + 1) / majorSegments) * Math.PI * 2;
+    for (let j = 0; j < minorSegments; j += 1) {
+      const v0 = (j / minorSegments) * Math.PI * 2;
+      const v1 = ((j + 1) / minorSegments) * Math.PI * 2;
+      const vertex = (u, v) => {
+        const normal = [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u)];
+        const ringRadius = radius + tube * Math.cos(v);
+        return {
+          position: [ringRadius * Math.cos(u), tube * Math.sin(v), ringRadius * Math.sin(u)],
+          normal,
+        };
+      };
+      const a = vertex(u0, v0), b = vertex(u1, v0);
+      const c = vertex(u0, v1), d = vertex(u1, v1);
+      [a, c, b, c, d, b].forEach((item) => data.push(...item.position, ...item.normal));
+    }
+  }
+  return new Float32Array(data);
+}
+
+function createMesh(gl, data) {
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -160,26 +178,30 @@ function ExperienceWorld() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl", { alpha: true, antialias: true, powerPreference: "low-power" });
+    const gl = canvas?.getContext("webgl", {
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     if (!gl) return undefined;
 
-    const vs = createShader(gl, gl.VERTEX_SHADER, vertexShader);
-    const fs = createShader(gl, gl.FRAGMENT_SHADER, fragmentShader);
-    if (!vs || !fs) return undefined;
+    const vertex = createShader(gl, gl.VERTEX_SHADER, vertexShader);
+    const fragment = createShader(gl, gl.FRAGMENT_SHADER, fragmentShader);
+    if (!vertex || !fragment) return undefined;
+
     const program = gl.createProgram();
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
       return undefined;
     }
 
-    const sphere = makeMesh(gl, sphereGeometry());
-    const sphereGrid = makeMesh(gl, sphereGridGeometry());
-    const torus = makeMesh(gl, torusGeometry());
+    const sculpture = createMesh(gl, knotGeometry());
+    const orbit = createMesh(gl, torusGeometry());
     const positionLocation = gl.getAttribLocation(program, "aPosition");
     const normalLocation = gl.getAttribLocation(program, "aNormal");
     const projectionLocation = gl.getUniformLocation(program, "uProjection");
@@ -188,32 +210,31 @@ function ExperienceWorld() {
     const tintLocation = gl.getUniformLocation(program, "uTint");
 
     let frame = 0;
-    let width = 0;
-    let height = 0;
-    let scroll = 0;
+    let width = 1;
+    let height = 1;
     let pointerX = 0;
     let pointerY = 0;
     let targetX = 0;
     let targetY = 0;
+    let startTime = 0;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+      width = Math.max(canvas.clientWidth, 1);
+      height = Math.max(canvas.clientHeight, 1);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
-    const updateScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      scroll = max > 0 ? window.scrollY / max : 0;
-    };
+
     const updatePointer = (event) => {
-      targetX = (event.clientX / window.innerWidth - 0.5) * 0.22;
-      targetY = (event.clientY / window.innerHeight - 0.5) * 0.16;
+      const bounds = canvas.getBoundingClientRect();
+      targetX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 0.42;
+      targetY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 0.32;
     };
-    const drawMesh = (mesh, model, tint, mode = gl.TRIANGLES) => {
+
+    const draw = (mesh, model, tint) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
       gl.enableVertexAttribArray(positionLocation);
       gl.enableVertexAttribArray(normalLocation);
@@ -221,22 +242,26 @@ function ExperienceWorld() {
       gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 24, 12);
       gl.uniformMatrix4fv(modelLocation, false, model);
       gl.uniform3fv(tintLocation, tint);
-      gl.drawArrays(mode, 0, mesh.count);
+      gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     };
 
     const render = (time) => {
-      const seconds = time * 0.001;
-      pointerX += (targetX - pointerX) * 0.035;
-      pointerY += (targetY - pointerY) * 0.035;
-      const motion = reducedMotion ? 0 : seconds * 0.24;
-      const turn = motion + scroll * Math.PI * 1.6 + pointerX;
-      const tilt = pointerY + Math.sin(scroll * Math.PI * 2) * 0.12;
-      const projection = perspective(Math.PI / 3.2, width / Math.max(height, 1), 0.1, 40);
-      const horizontalOffset = width < 640 ? -0.08 : -0.92;
+      if (!startTime) startTime = time;
+      const elapsed = reducedMotion ? 0 : (time - startTime) * 0.001;
+      pointerX += (targetX - pointerX) * 0.045;
+      pointerY += (targetY - pointerY) * 0.045;
+
+      const projection = perspective(Math.PI / 3.05, width / height, 0.1, 40);
       const view = new Float32Array([
-        1,0,0,0, 0,Math.cos(tilt),Math.sin(tilt),0, 0,-Math.sin(tilt),Math.cos(tilt),0,
-        horizontalOffset,0,-5.1,1
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, -5.1, 1,
       ]);
+      const rotationY = elapsed * 0.18 + pointerX;
+      const rotationX = -0.22 + pointerY + Math.sin(elapsed * 0.32) * 0.045;
+      const bob = Math.sin(elapsed * 0.55) * 0.045;
+
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -247,42 +272,52 @@ function ExperienceWorld() {
       gl.uniformMatrix4fv(projectionLocation, false, projection);
       gl.uniformMatrix4fv(viewLocation, false, view);
 
-      const float = reducedMotion ? 0 : Math.sin(seconds * 0.42) * 0.12;
-      const sphereModel = rotation(tilt * 0.6, turn, motion * 0.3, 0, float, 0);
-      drawMesh(sphere, sphereModel, [0.24, 0.28, 0.25]);
-      drawMesh(sphereGrid, sphereModel, [0.48, 0.52, 0.45], gl.LINES);
-      drawMesh(torus, rotation(0.72 + pointerY, turn * 0.62, 0.38, 0, float * 0.7, 0), [0.66, 0.34, 0.22]);
-      drawMesh(torus, rotation(1.18, -turn * 0.46, -0.56, 0, -float * 0.55, 0), [0.34, 0.43, 0.35]);
-      drawMesh(torus, rotation(-0.42, turn * 0.28, 0.94, 0, float * 0.35, 0), [0.72, 0.59, 0.40]);
+      const sculptureModel = rotation(rotationX, rotationY, 0.12);
+      sculptureModel[13] = bob;
+      draw(sculpture, sculptureModel, [0.42, 0.30, 0.22]);
+
+      const orbitOne = rotation(1.06 + pointerY * 0.3, elapsed * -0.08, -0.5);
+      orbitOne[13] = bob * 0.5;
+      draw(orbit, orbitOne, [0.52, 0.48, 0.36]);
+
+      const orbitTwo = rotation(0.36, -0.72 + elapsed * 0.055, 0.78);
+      orbitTwo[13] = -bob * 0.6;
+      draw(orbit, orbitTwo, [0.35, 0.43, 0.34]);
 
       if (!reducedMotion) frame = window.requestAnimationFrame(render);
     };
 
     resize();
-    updateScroll();
-    window.addEventListener("resize", resize);
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("pointermove", updatePointer, { passive: true });
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    canvas.addEventListener("pointermove", updatePointer, { passive: true });
     frame = window.requestAnimationFrame(render);
 
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("pointermove", updatePointer);
-      gl.deleteBuffer(sphere.buffer);
-      gl.deleteBuffer(sphereGrid.buffer);
-      gl.deleteBuffer(torus.buffer);
+      observer.disconnect();
+      canvas.removeEventListener("pointermove", updatePointer);
+      gl.deleteBuffer(sculpture.buffer);
+      gl.deleteBuffer(orbit.buffer);
       gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
     };
   }, []);
 
   return (
-    <div className="experience-world" aria-hidden="true">
-      <canvas ref={canvasRef} className="experience-world__canvas" />
-      <div className="experience-world__vignette" />
+    <div className="experience-world" aria-label="Animated three-dimensional abstract sculpture">
+      <canvas ref={canvasRef} className="experience-world__canvas" aria-hidden="true" />
+      <div className="experience-world__halo" aria-hidden="true" />
+      <div className="experience-world__caption" aria-hidden="true">
+        <span>FORM / 01</span>
+        <span>DESIGNING USEFUL SYSTEMS</span>
+      </div>
+      <div className="experience-world__axis" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
     </div>
   );
 }
