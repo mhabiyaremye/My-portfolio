@@ -9,11 +9,13 @@ A narrowly scoped lockfile-refresh job runs on pushes to `rebuild/astro-typescri
 ## Browser coverage
 
 The Playwright suite verifies:
-- Main page title, hero heading, section presence, and project names.
-- Primary navigation and anchor navigation.
+- Main page title, hero heading, section presence, and the selected project names.
+- Primary navigation and anchor navigation, including the separate credentials section.
+- Full-name header identity and custom geometric lettermark.
 - Keyboard skip-link access and semantic document landmarks.
 - Accessible names for links and a single primary heading.
 - Canonical URL, Open Graph metadata, and Twitter card metadata.
+- Confirmed education and credential entries, with verified source links for public repositories and no fabricated links for unlinked work.
 - Reduced-motion static scene fallback.
 - WebGL initialization failure and static fallback availability.
 - WebGL context-loss handling and restoration of rendering.
@@ -25,7 +27,7 @@ The Playwright suite verifies:
 
 ## 3D resilience and efficiency
 
-The 3D scene is decorative and must never block access to the portfolio content. It dynamically imports Three.js after idle hydration, pauses while the document is hidden, respects reduced-motion preferences, caps device pixel ratio, and targets 30 fps on devices reporting four or fewer CPU cores or 4 GB or less of device memory (60 fps otherwise). Lower-powered devices also disable antialiasing and use a 1.0 pixel ratio cap. If WebGL initialization fails or its graphics context is lost, the static CSS scene remains available. Orbiting elements share geometry and materials, and teardown disposes each unique GPU resource once.
+The 3D scene is decorative and must never block access to the portfolio content. It dynamically imports Three.js after idle hydration, pauses while the document is hidden, respects reduced-motion preferences, caps device pixel ratio, and targets 30 fps on devices reporting four or fewer CPU cores or 4 GB or less of device memory (60 fps otherwise). Lower-powered devices also disable antialiasing and use a 1.0 pixel ratio cap. If WebGL initialization fails or its graphics context is lost, the static geometric lettermark remains available. The animated mark uses shared box geometry and two restrained materials; teardown disposes each unique GPU resource once.
 
 Automated context-loss tests simulate browser events. They do not replace testing on actual devices and graphics drivers.
 

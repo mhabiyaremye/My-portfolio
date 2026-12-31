@@ -1,13 +1,13 @@
 # Mustakim — Portfolio
 
-A content-first personal portfolio built with Astro, strict TypeScript and a small React island. The experience combines accessible semantic content with a persistent scroll-responsive 3D scene.
+A content-first personal portfolio built with Astro, strict TypeScript and a small React island. The experience combines accessible semantic content, a full-name personal wordmark, and a scroll-responsive 3D geometric lettermark.
 
 ## Technology
 - Astro for static-first pages and content delivery
 - TypeScript with Astro's strict configuration
 - React for the interactive scene island
 - Three.js for real-time 3D rendering, dynamically loaded after idle hydration
-- Native Intersection Observer for section-aware scene choreography
+- Native Intersection Observer for section-aware lettermark movement
 - Playwright for browser-level regression tests
 - GitHub Actions for continuous integration
 - Netlify as the intended hosting platform
@@ -47,7 +47,7 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 
 ## Experience principles
 - Normal browser scrolling remains in control; there is no scroll hijacking.
-- The 3D scene is decorative and never replaces essential page content.
+- The 3D geometric HM lettermark is decorative and never replaces essential page content.
 - The 3D renderer is dynamically imported after idle hydration.
 - Pointer movement and section visibility influence the scene.
 - Reduced-motion preferences and hidden-tab rendering are respected.
@@ -55,4 +55,4 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - The scene uses capped device pixel ratio and low-power rendering preferences.
 
 ## Project status
-The semantic portfolio sections, deferred interactive 3D scene, canonical/social metadata, WebGL recovery path, and Netlify build configuration are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the connected Netlify site's account-level settings. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, full-name identity system, deferred 3D lettermark, expanded credentials, verified project source links, canonical/social metadata, WebGL recovery path, and Netlify build configuration are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the connected Netlify site's account-level settings. The previous Vite/React implementation remains available in Git history.

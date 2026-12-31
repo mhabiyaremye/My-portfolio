@@ -16,7 +16,6 @@ test("renders the portfolio and its main sections", async ({ page }) => {
   for (const project of [
     "Fleet Master Rwanda",
     "Nexbridge HelpDesk",
-    "BANANA Motorcycle Leasing",
     "Jibu Rwanda Quality Hub",
   ]) {
     await expect(page.getByRole("heading", { name: project })).toBeVisible();
