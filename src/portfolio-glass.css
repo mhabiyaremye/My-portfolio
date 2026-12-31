@@ -198,3 +198,99 @@ footer, .footer { color:#77796f; }
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation:none !important; transition:none !important; }
 }
+
+
+/* Final palette pass: remove legacy blue accents and decorative rules. */
+:root {
+  --accent-color: var(--accent);
+  --accent-light: #eee3dc;
+  --border-color: var(--line);
+  --dark-color: var(--ink);
+  --muted-color: var(--muted);
+  --background-color: var(--paper);
+  --surface-color: var(--paper);
+}
+
+.skill-card::before,
+.skill-card::after,
+.project-card::before,
+.project-card::after,
+.contact-form-wrapper::before,
+.experience-tags span::before,
+.skill-tags span::before,
+.hero-visual-grid {
+  display: none !important;
+  content: none !important;
+}
+
+.contact-header,
+.contact-main,
+.contact-details,
+.contact-detail,
+.contact-form-wrapper,
+.contact-form,
+.form-field input,
+.form-field textarea,
+.footer-main,
+.footer-bottom,
+.footer-connect {
+  border-color: var(--line) !important;
+}
+
+.contact-header {
+  border-bottom-color: var(--line) !important;
+}
+
+.contact-availability .availability-list span {
+  border-left-color: var(--line) !important;
+}
+
+.contact-availability .availability-list span::before {
+  background: var(--accent) !important;
+}
+
+.contact-form-wrapper {
+  background: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: none !important;
+}
+
+.form-field input,
+.form-field textarea {
+  background: transparent !important;
+  border-bottom-color: var(--line) !important;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-bottom-color: var(--accent) !important;
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.contact-label,
+.contact-detail-label,
+.footer-label {
+  color: var(--accent) !important;
+}
+
+.contact-submit,
+.contact-submit:hover {
+  border-color: var(--ink) !important;
+}
+
+.experience-world__canvas {
+  opacity: 1;
+}
+
+.experience-world__vignette {
+  background:
+    linear-gradient(90deg, rgba(241, 238, 231, 0.94) 0%, rgba(241, 238, 231, 0.76) 32%, rgba(241, 238, 231, 0.12) 70%, rgba(241, 238, 231, 0.46) 100%),
+    linear-gradient(180deg, rgba(241, 238, 231, 0.08) 0%, rgba(241, 238, 231, 0.18) 62%, rgba(241, 238, 231, 0.84) 100%);
+}
+
+@media (max-width: 640px) {
+  .experience-world__vignette {
+    background:
+      linear-gradient(90deg, rgba(241, 238, 231, 0.82), rgba(241, 238, 231, 0.3)),
+      linear-gradient(180deg, rgba(241, 238, 231, 0.05), rgba(241, 238, 231, 0.86));
+  }
+}
