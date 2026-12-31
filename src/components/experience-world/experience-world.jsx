@@ -178,6 +178,7 @@ function ExperienceWorld() {
     }
 
     const sphere = makeMesh(gl, sphereGeometry());
+    const sphereGrid = makeMesh(gl, sphereGridGeometry());
     const torus = makeMesh(gl, torusGeometry());
     const positionLocation = gl.getAttribLocation(program, "aPosition");
     const normalLocation = gl.getAttribLocation(program, "aNormal");
@@ -231,9 +232,10 @@ function ExperienceWorld() {
       const turn = motion + scroll * Math.PI * 1.6;
       const tilt = pointerY + Math.sin(scroll * Math.PI * 2) * 0.12;
       const projection = perspective(Math.PI / 3.2, width / Math.max(height, 1), 0.1, 40);
+      const horizontalOffset = width < 640 ? -0.08 : -0.92;
       const view = new Float32Array([
         1,0,0,0, 0,Math.cos(tilt),Math.sin(tilt),0, 0,-Math.sin(tilt),Math.cos(tilt),0,
-        -0.92,0,-5.1,1
+        horizontalOffset,0,-5.1,1
       ]);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -245,10 +247,12 @@ function ExperienceWorld() {
       gl.uniformMatrix4fv(projectionLocation, false, projection);
       gl.uniformMatrix4fv(viewLocation, false, view);
 
-      drawMesh(sphere, rotation(tilt * 0.6, turn, motion * 0.3, 0, 0, 0), [0.56, 0.58, 0.53]);
-      drawMesh(torus, rotation(0.72 + pointerY, turn * 0.62, 0.38, 0, 0, 0), [0.61, 0.34, 0.23]);
-      drawMesh(torus, rotation(1.18, -turn * 0.46, -0.56, 0, 0, 0), [0.37, 0.43, 0.37]);
-      drawMesh(torus, rotation(-0.42, turn * 0.28, 0.94, 0, 0, 0), [0.72, 0.67, 0.56]);
+      const sphereModel = rotation(tilt * 0.6, turn, motion * 0.3, 0, 0, 0);
+      drawMesh(sphere, sphereModel, [0.24, 0.28, 0.25]);
+      drawMesh(sphereGrid, sphereModel, [0.48, 0.52, 0.45], gl.LINES);
+      drawMesh(torus, rotation(0.72 + pointerY, turn * 0.62, 0.38, 0, 0, 0), [0.66, 0.34, 0.22]);
+      drawMesh(torus, rotation(1.18, -turn * 0.46, -0.56, 0, 0, 0), [0.34, 0.43, 0.35]);
+      drawMesh(torus, rotation(-0.42, turn * 0.28, 0.94, 0, 0, 0), [0.72, 0.59, 0.40]);
 
       if (!reducedMotion) frame = window.requestAnimationFrame(render);
     };
@@ -266,6 +270,7 @@ function ExperienceWorld() {
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("pointermove", updatePointer);
       gl.deleteBuffer(sphere.buffer);
+      gl.deleteBuffer(sphereGrid.buffer);
       gl.deleteBuffer(torus.buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
