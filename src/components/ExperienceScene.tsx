@@ -174,6 +174,7 @@ export default function ExperienceScene() {
           AmbientLight: module.AmbientLight,
           BufferGeometry: module.BufferGeometry,
           DirectionalLight: module.DirectionalLight,
+          Group: module.Group,
           IcosahedronGeometry: module.IcosahedronGeometry,
           MathUtils: module.MathUtils,
           Material: module.Material,
