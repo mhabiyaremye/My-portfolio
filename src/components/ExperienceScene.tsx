@@ -220,7 +220,7 @@ export default function ExperienceScene() {
   if (!motionAllowed) return <StaticFallback standalone />;
 
   return (
-    <div className="experience-scene" aria-hidden="true">
+    <div className="experience-scene" data-active-scene={mood} aria-hidden="true">
       <StaticFallback />
       <Canvas
         frameloop={pageVisible ? "always" : "never"}
