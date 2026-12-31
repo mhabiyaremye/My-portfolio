@@ -32,11 +32,11 @@ function AboutSection() {
 
           <p>
             My current development work includes Fleet Master Rwanda, a
-            multi-company fleet operations platform for organizations managing
+            multi-company fleet management SaaS for organizations operating
             vehicles in Rwanda. It brings vehicle availability, driver
             assignments and history, maintenance, fuel budgeting, trips,
-            expenses, and operational administration into one system, with
-            firm-level data boundaries and role-based access.
+            expenses, document workflows, and operational administration into one
+            system, with firm-level data boundaries and role-based access.
           </p>
 
           <p>
