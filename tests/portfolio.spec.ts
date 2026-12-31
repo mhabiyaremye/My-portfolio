@@ -52,3 +52,14 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(documentWidth).toBeLessThanOrEqual(390);
 });
+
+test("mounts the 3D scene and follows section changes", async ({ page }) => {
+  await page.goto("/");
+
+  const scene = page.locator(".experience-scene");
+  await expect(scene).toHaveAttribute("data-active-scene", "hero");
+  await expect(scene.locator("canvas")).toBeAttached();
+
+  await page.locator("#work").scrollIntoViewIfNeeded();
+  await expect(scene).toHaveAttribute("data-active-scene", "work");
+});
