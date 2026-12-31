@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("renders the portfolio and its main sections", async ({ page }) => {
@@ -42,6 +43,94 @@ test("reduced-motion preference uses the static scene", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.locator(".scene-fallback--standalone")).toBeVisible();
+});
+
+test("canonical and social metadata use the production portfolio URL", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://mustakim-dev-portfolio.netlify.app/",
+  );
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://mustakim-dev-portfolio.netlify.app/",
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    /Habiyaremye Mustakim/,
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+});
+
+test("WebGL initialization failure keeps the static scene available", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      configurable: true,
+      value: function (contextId: string, ...args: unknown[]) {
+        if (/^webgl/i.test(contextId)) return null;
+        return Reflect.apply(originalGetContext, this, [contextId, ...args]);
+      },
+    });
+  });
+
+  await page.goto("/");
+  const scene = page.locator(".experience-scene");
+  await expect(scene).toHaveAttribute("data-webgl-state", "fallback");
+  await expect(scene.locator(".scene-fallback")).toBeVisible();
+  await expect(scene.locator("canvas")).toHaveCount(0);
+});
+
+test("WebGL context loss pauses rendering and context restoration resumes it", async ({ page }) => {
+  await page.goto("/");
+  const scene = page.locator(".experience-scene");
+  await expect(scene.locator("canvas")).toBeAttached();
+
+  const prevented = await scene.locator("canvas").evaluate((canvas) => {
+    const event = new Event("webglcontextlost", { cancelable: true });
+    canvas.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(prevented).toBe(true);
+  await expect(scene).toHaveAttribute("data-webgl-state", "lost");
+
+  await scene.locator("canvas").evaluate((canvas) => {
+    canvas.dispatchEvent(new Event("webglcontextrestored"));
+  });
+  await expect(scene).toHaveAttribute("data-webgl-state", "ready");
+});
+
+test("Netlify static build and security headers are configured without SPA redirects", async () => {
+  const config = await readFile(new URL("../netlify.toml", import.meta.url), "utf8");
+
+  expect(config).toContain('command = "npm run build"');
+  expect(config).toContain('publish = "dist"');
+  expect(config).toContain('NODE_VERSION = "24"');
+  expect(config).toContain('X-Content-Type-Options = "nosniff"');
+  expect(config).toContain('X-Frame-Options = "DENY"');
+  expect(config).toContain('Referrer-Policy = "strict-origin-when-cross-origin"');
+  expect(config).toContain('Permissions-Policy = "camera=(), microphone=(), geolocation=()"');
+  expect(config).toContain('for = "/_astro/*"');
+  expect(config).not.toMatch(/^\\s*\\[\\[redirects\\]\\]/m);
+});
+
+test("document landmarks and interactive links have accessible names", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+  const unnamedLinks = await page.locator("a").evaluateAll((links) =>
+    links.filter((link) => {
+      const label = link.getAttribute("aria-label") ?? link.textContent?.trim() ?? "";
+      return label.length === 0;
+    }).length,
+  );
+  expect(unnamedLinks).toBe(0);
 });
 
 test("mobile layout does not overflow horizontally", async ({ page }) => {
