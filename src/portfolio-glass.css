@@ -460,6 +460,7 @@ footer, .footer { color:#77796f; }
 
 /* Align each skill card's heading, description and tag rows across its pair. */
 .skills-grid {
+  grid-template-rows: repeat(6, auto);
   grid-auto-rows: auto;
   align-items: stretch;
   row-gap: 0;
@@ -571,6 +572,7 @@ footer, .footer { color:#77796f; }
 
   .skills-grid {
     grid-template-columns: 1fr;
+    grid-template-rows: repeat(12, auto);
     row-gap: 0;
   }
 
