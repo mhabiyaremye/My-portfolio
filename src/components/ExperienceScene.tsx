@@ -60,6 +60,9 @@ export default function ExperienceScene() {
 
     let cancelled = false;
     let running = false;
+    let contextLost = false;
+    let handleContextLost: ((event: Event) => void) | undefined;
+    let handleContextRestored: (() => void) | undefined;
     let animationFrame = 0;
     let resizeObserver: ResizeObserver | undefined;
     let renderer: import("three").WebGLRenderer | undefined;
@@ -78,7 +81,7 @@ export default function ExperienceScene() {
     };
 
     const startRendering = () => {
-      if (running || cancelled || document.hidden || !renderer || !scene) return;
+      if (running || cancelled || contextLost || document.hidden || !renderer || !scene) return;
       running = true;
 
       const sculpture = scene.getObjectByName("portfolio-sculpture");
@@ -236,6 +239,21 @@ export default function ExperienceScene() {
         renderer.setSize(element.clientWidth, element.clientHeight, false);
         renderer.domElement.setAttribute("aria-hidden", "true");
         element.appendChild(renderer.domElement);
+        element.dataset.webglState = "ready";
+
+        handleContextLost = (event: Event) => {
+          event.preventDefault();
+          contextLost = true;
+          element.dataset.webglState = "lost";
+          stopRendering();
+        };
+        handleContextRestored = () => {
+          contextLost = false;
+          element.dataset.webglState = "ready";
+          startRendering();
+        };
+        renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
+        renderer.domElement.addEventListener("webglcontextrestored", handleContextRestored);
 
         scene.add(new THREE.AmbientLight(0xffffff, 1.15));
         const keyLight = new THREE.DirectionalLight("#fff4df", 2.2);
@@ -289,15 +307,13 @@ export default function ExperienceScene() {
         ringTwo.rotation.set(0.4, Math.PI / 2.1, -0.4);
         rings.add(ringTwo);
 
+        const orbitGeometry = new THREE.IcosahedronGeometry(1, 1);
+        const orbitMaterials = [
+          new THREE.MeshStandardMaterial({ color: "#b9795b", metalness: 0.35, roughness: 0.3 }),
+          new THREE.MeshStandardMaterial({ color: "#858b63", metalness: 0.35, roughness: 0.3 }),
+        ];
         orbitPositions.forEach((position, index) => {
-          const orbit = new THREE.Mesh(
-            new THREE.IcosahedronGeometry(1, 1),
-            new THREE.MeshStandardMaterial({
-              color: index % 3 === 0 ? "#b9795b" : "#858b63",
-              metalness: 0.35,
-              roughness: 0.3,
-            }),
-          );
+          const orbit = new THREE.Mesh(orbitGeometry, orbitMaterials[index % 3 === 0 ? 0 : 1]);
           orbit.position.set(...position);
           orbit.scale.setScalar(index % 4 === 0 ? 0.055 : 0.027);
           rings.add(orbit);
@@ -339,7 +355,11 @@ export default function ExperienceScene() {
           else startRendering();
         };
         document.addEventListener("visibilitychange", updateVisibility);
-        disposeScene = () => document.removeEventListener("visibilitychange", updateVisibility);
+        disposeScene = () => {
+          document.removeEventListener("visibilitychange", updateVisibility);
+          if (handleContextLost) renderer?.domElement.removeEventListener("webglcontextlost", handleContextLost);
+          if (handleContextRestored) renderer?.domElement.removeEventListener("webglcontextrestored", handleContextRestored);
+        };
 
         window.addEventListener("pointermove", updatePointer, { passive: true });
         startRendering();
@@ -360,14 +380,23 @@ export default function ExperienceScene() {
 
       if (scene && threeModule) {
         const THREE = threeModule;
+        const disposedGeometries = new Set<import("three").BufferGeometry>();
+        const disposedMaterials = new Set<import("three").Material>();
         scene.traverse((object) => {
           if ("geometry" in object && object.geometry instanceof THREE.BufferGeometry) {
-            object.geometry.dispose();
+            if (!disposedGeometries.has(object.geometry)) {
+              disposedGeometries.add(object.geometry);
+              object.geometry.dispose();
+            }
           }
           if ("material" in object) {
-            const material = object.material;
-            if (Array.isArray(material)) material.forEach((item) => item.dispose());
-            else if (material instanceof THREE.Material) material.dispose();
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            for (const material of materials) {
+              if (material instanceof THREE.Material && !disposedMaterials.has(material)) {
+                disposedMaterials.add(material);
+                material.dispose();
+              }
+            }
           }
         });
       }
@@ -379,7 +408,7 @@ export default function ExperienceScene() {
   if (!motionAllowed) return <StaticFallback standalone />;
 
   return (
-    <div ref={container} className="experience-scene" data-active-scene={mood} aria-hidden="true">
+    <div ref={container} className="experience-scene" data-active-scene={mood} data-webgl-state="loading" aria-hidden="true">
       <StaticFallback />
     </div>
   );
