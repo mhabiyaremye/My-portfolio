@@ -249,3 +249,39 @@ test("skip link and scene are separate markup elements", async ({ page }) => {
   await expect(page.locator(".experience-scene")).toBeAttached();
   await expect(page.locator("body")).not.toContainText(String.raw`\\n  `);
 });
+
+
+test("uses the full name with a custom typographic brand mark", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".site-header .brand-name")).toHaveText("Habiyaremye Mustakim");
+  await expect(page.locator(".site-header .brand-symbol path")).toHaveAttribute("d", /M12 88V12/);
+});
+
+test("keeps education and credentials in their own section", async ({ page }) => {
+  await page.goto("/");
+  const credentials = page.locator("#credentials");
+  await expect(credentials).toBeVisible();
+  await expect(credentials).toContainText("University of Kigali");
+  await expect(credentials).toContainText("Responsive Web Design");
+  await expect(credentials).toContainText("IBM Data Analytics Essentials");
+  await expect(credentials).toContainText("Microsoft 365: Cloud Basics, Pricing, Licensing & Support");
+  await expect(credentials).toContainText("Computer Hardware and Maintenance");
+  await expect(credentials).toContainText("Cornerstone Leadership Students Training");
+  await expect(page.locator("#experience")).not.toContainText("The work behind the work");
+});
+
+test("shows verified project source links and does not invent links for unlinked work", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "View source on GitHub" }).nth(0))
+    .toHaveAttribute("href", "https://github.com/mhabiyaremye/Fleet-Master-Rwanda");
+  await expect(page.getByRole("link", { name: "View source on GitHub" }).nth(1))
+    .toHaveAttribute("href", "https://github.com/mhabiyaremye/helpdesk-nexbridge");
+  const jibu = page.locator(".project-card").filter({ has: page.getByRole("heading", { name: "Jibu Rwanda Quality Hub" }) });
+  await expect(jibu.getByRole("link")).toHaveCount(0);
+});
+
+test("restores the LinkedIn profile link in contact and footer areas", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /LinkedIn/ }).first())
+    .toHaveAttribute("href", "https://rw.linkedin.com/in/habiyaremye-mustakim-88b61622b");
+});

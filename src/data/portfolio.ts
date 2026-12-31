@@ -4,27 +4,28 @@ export const profile = {
   location: "Kigali, Rwanda",
   email: "mhabiyaremye22@gmail.com",
   github: "https://github.com/mhabiyaremye",
+  linkedin: "https://rw.linkedin.com/in/habiyaremye-mustakim-88b61622b",
   introduction:
-    "I work where dependable IT operations meet thoughtful software development. I enjoy making everyday technology clearer, more reliable, and easier for people to use.",
+    "I work across IT support and software development, helping people use technology confidently while building practical systems that make everyday work more reliable.",
   about:
-    "My work spans hands-on technical support, troubleshooting, and building software that solves practical operational problems. I care about understanding the real workflow first, then shaping a solution that is secure, maintainable, and useful.",
+    "My work brings together hands-on IT support, troubleshooting, and software development. I start by understanding the people and processes involved, then focus on solutions that are clear, secure, maintainable, and useful.",
 };
 
 export const capabilities = [
   {
     title: "IT operations & support",
     description:
-      "End-user support, device configuration, account and access assistance, connectivity troubleshooting, and clear technical handovers.",
+      "End-user support, device setup and maintenance, account and access assistance, connectivity troubleshooting, and clear technical handovers.",
   },
   {
-    title: "Application development",
+    title: "Web application development",
     description:
-      "Building web application foundations and workflows with JavaScript, TypeScript, React, Node.js, and structured backend services.",
+      "Building responsive interfaces and application workflows with JavaScript, TypeScript, React, PHP, and Node.js.",
   },
   {
-    title: "Data & systems",
+    title: "Data & backend systems",
     description:
-      "Working with relational data, PostgreSQL, data from multiple sources, and practical reporting and process improvements.",
+      "Working with relational databases, PostgreSQL and MySQL, structured APIs, data from multiple sources, and practical process improvements.",
   },
 ];
 
@@ -34,40 +35,51 @@ export const projects = [
     category: "Fleet operations platform",
     status: "Active development",
     description:
-      "A multi-company fleet management platform focused on vehicle operations, maintenance, fuel workflows, and reliable administrative controls.",
+      "A fleet operations platform being developed for organisations managing vehicles. Its core workflows cover vehicle records, driver assignments, maintenance, fuel planning, and administrative oversight.",
     contribution:
-      "Designing the application architecture, tenant-aware workflows, and security-conscious backend foundations.",
-    technologies: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+      "Developing the application across its React frontend, Express backend, PostgreSQL data model, and security-conscious operational workflows. The project is in protected staging and is not presented as a production customer launch.",
+    technologies: [
+      "React 19",
+      "React Router",
+      "Vite",
+      "Node.js 24",
+      "Express 5",
+      "PostgreSQL",
+      "GitHub Actions",
+      "Render",
+      "Neon",
+    ],
+    repositoryUrl: "https://github.com/mhabiyaremye/Fleet-Master-Rwanda",
+    linkLabel: "View source on GitHub",
   },
   {
     name: "Nexbridge HelpDesk",
-    category: "Internal support platform",
+    category: "Internal IT support platform",
     status: "Internal development",
     description:
-      "An internal help desk concept for organising IT requests, technician workflows, account administration, and auditable support activity.",
+      "A single-organisation help desk application for employee support requests, technician ticket handling, progress updates, and controlled IT account administration.",
     contribution:
-      "Shaping role-based access, safe account lifecycle rules, and a maintainable full-stack implementation.",
-    technologies: ["TypeScript", "React", "Node.js", "PostgreSQL"],
-  },
-  {
-    name: "BANANA Motorcycle Leasing",
-    category: "Business application",
-    status: "Project work",
-    description:
-      "A digital workflow concept for supporting motorcycle leasing operations and the information needed to manage them.",
-    contribution:
-      "Contributed to application development and practical workflow thinking.",
-    technologies: ["Web development", "JavaScript"],
+      "Building the React and TypeScript interface and Express/PostgreSQL application, with role-based access, invitation-based account activation, ticket workflows, and auditable account administration.",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+    ],
+    repositoryUrl: "https://github.com/mhabiyaremye/helpdesk-nexbridge",
+    linkLabel: "View source on GitHub",
   },
   {
     name: "Jibu Rwanda Quality Hub",
-    category: "Quality management",
-    status: "Project work",
+    category: "Final-year software project",
+    status: "Academic project",
     description:
-      "A quality-focused digital project intended to make operational information and follow-up easier to organise.",
+      "A role-based water-quality management system developed as a final-year software project, focused on organising quality information and supporting operational follow-up.",
     contribution:
-      "Worked on translating operational needs into a structured software workflow.",
-    technologies: ["Web development", "Data workflows"],
+      "Final-year project work translating a water-quality management need into a role-based web application.",
+    technologies: ["PHP", "MySQL", "HTML", "CSS", "JavaScript"],
   },
 ];
 
@@ -77,17 +89,39 @@ export const experience = [
     role: "IT Support Technician",
     period: "November 2026 — Present",
     description:
-      "Supporting end users and workplace technology through device setup, troubleshooting, account assistance, connectivity support, and practical IT operations.",
+      "Supporting end users and workplace technology through device setup, troubleshooting, account assistance, connectivity support, and day-to-day IT operations.",
   },
 ];
 
 export const education = {
-  qualification: "Bachelor’s degree in Information Technology",
+  qualification: "Bachelor’s Degree in Information Technology",
   institution: "University of Kigali",
-  result: "CGPA 3.6",
 };
 
 export const certifications = [
-  "IBM Data Analytics Essentials — badge",
-  "Microsoft 365 Cloud Basics, Pricing, Licensing & Support — certificate",
+  {
+    name: "Responsive Web Design",
+    issuer: "freeCodeCamp",
+    issued: "September 2026",
+  },
+  {
+    name: "IBM Data Analytics Essentials",
+    issuer: "IBM",
+    issued: "December 2026",
+  },
+  {
+    name: "Microsoft 365: Cloud Basics, Pricing, Licensing & Support",
+    issuer: "Whizlabs via Coursera",
+    issued: "December 2026",
+  },
+  {
+    name: "Certificate of Competence — Computer Hardware and Maintenance",
+    issuer: "Workforce Development Authority (WDA)",
+    issued: "September 2018",
+  },
+  {
+    name: "Cornerstone Leadership Students Training",
+    issuer: "Cornerstone Schools Africa",
+    issued: "November 2017",
+  },
 ];
