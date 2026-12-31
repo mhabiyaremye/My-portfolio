@@ -294,3 +294,49 @@ footer, .footer { color:#77796f; }
       linear-gradient(180deg, rgba(241, 238, 231, 0.05), rgba(241, 238, 231, 0.86));
   }
 }
+
+
+/* Skills consistency: remove legacy blue label rules and use one interaction for every item. */
+.skill-card {
+  border-color: var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: transform 220ms ease, background-color 220ms ease !important;
+}
+
+.skill-card:hover {
+  border-color: var(--line) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  box-shadow: none !important;
+  transform: translateY(-3px) !important;
+}
+
+.skill-card-label {
+  border: 0 !important;
+  padding-bottom: 0 !important;
+  color: var(--accent) !important;
+}
+
+.skill-card h3 { color: var(--ink) !important; }
+.skill-card p { color: var(--muted) !important; }
+
+.skill-tags span {
+  border-color: var(--line) !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
+}
+
+.skill-card:hover .skill-tags span {
+  border-color: var(--line) !important;
+  background: rgba(255, 255, 255, 0.42) !important;
+  color: var(--ink) !important;
+}
+
+.skill-card:hover .skill-tags span::before { background: var(--accent) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-card, .skill-card:hover { transition: none !important; transform: none !important; }
+}
