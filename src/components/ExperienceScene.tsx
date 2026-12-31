@@ -151,6 +151,7 @@ export default function ExperienceScene() {
       | "AmbientLight"
       | "BufferGeometry"
       | "DirectionalLight"
+      | "Group"
       | "IcosahedronGeometry"
       | "MathUtils"
       | "Material"
@@ -324,14 +325,15 @@ export default function ExperienceScene() {
       window.removeEventListener("pointermove", updatePointer);
 
       if (scene && threeModule) {
+        const THREE = threeModule;
         scene.traverse((object) => {
-          if ("geometry" in object && object.geometry instanceof threeModule.BufferGeometry) {
+          if ("geometry" in object && object.geometry instanceof THREE.BufferGeometry) {
             object.geometry.dispose();
           }
           if ("material" in object) {
             const material = object.material;
             if (Array.isArray(material)) material.forEach((item) => item.dispose());
-            else if (material instanceof threeModule.Material) material.dispose();
+            else if (material instanceof THREE.Material) material.dispose();
           }
         });
       }
