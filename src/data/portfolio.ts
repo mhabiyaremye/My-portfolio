@@ -80,6 +80,8 @@ export const projects = [
     contribution:
       "Final-year project work translating a water-quality management need into a role-based web application.",
     technologies: ["PHP", "MySQL", "HTML", "CSS", "JavaScript"],
+    repositoryUrl: "https://github.com/mhabiyaremye/OSDG-in-JIBU",
+    linkLabel: "View source on GitHub",
   },
 ];
 
