@@ -58,9 +58,10 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   expect(sceneOpacity).toBeLessThanOrEqual(0.15);
 });
 
-test("mounts the 3D scene and follows section changes", async ({ page }) => {
-  await page.goto("/");
+test("keeps page content available while the deferred 3D scene loads", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
 
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const scene = page.locator(".experience-scene");
   await expect(scene).toHaveAttribute("data-active-scene", "hero");
   await expect(scene.locator("canvas")).toBeAttached();
