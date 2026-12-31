@@ -1,7 +1,7 @@
 import "./hero.css";
 
 const stackGroups = [
-  { label: "FRONTEND", items: ["React", "JavaScript", "HTML", "CSS"] },
+  { label: "FRONTEND", items: ["React", "TypeScript", "JavaScript", "HTML", "CSS"] },
   { label: "BACKEND", items: ["Node.js", "Express", "REST APIs"] },
   { label: "DATA", items: ["PostgreSQL", "MySQL", "SQL"] },
   { label: "WORKFLOW", items: ["Git", "GitHub", "CI / CD"] },
