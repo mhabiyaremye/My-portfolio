@@ -1,13 +1,13 @@
 # Mustakim — Portfolio
 
-A content-first personal portfolio built with Astro, strict TypeScript and React islands. The experience combines accessible semantic content with a persistent scroll-responsive 3D scene.
+A content-first personal portfolio built with Astro, strict TypeScript and a small React island. The experience combines accessible semantic content with a persistent scroll-responsive 3D scene.
 
 ## Technology
 - Astro for static-first pages and content delivery
 - TypeScript with Astro's strict configuration
 - React for the interactive scene island
-- Three.js and React Three Fiber for real-time 3D rendering
-- GSAP ScrollTrigger for section-aware scene choreography
+- Three.js for real-time 3D rendering, dynamically loaded after idle hydration
+- Native Intersection Observer for section-aware scene choreography
 - Playwright for browser-level regression tests
 - GitHub Actions for continuous integration
 - Netlify as the intended hosting platform
@@ -48,10 +48,11 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 ## Experience principles
 - Normal browser scrolling remains in control; there is no scroll hijacking.
 - The 3D scene is decorative and never replaces essential page content.
-- Pointer movement and scroll position influence the scene.
+- The 3D renderer is dynamically imported after idle hydration.
+- Pointer movement and section visibility influence the scene.
 - Reduced-motion preferences and hidden-tab rendering are respected.
 - A static visual fallback is provided when reduced motion is enabled or WebGL is unavailable.
 - The scene uses capped device pixel ratio and low-power rendering preferences.
 
 ## Project status
-The semantic portfolio sections, interactive 3D scene, and first Chromium regression suite are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the final deployment configuration. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, deferred interactive 3D scene, and Chromium regression suite are implemented on the rebuild branch. Remaining release work includes cross-device visual review, performance checks on real hardware, and review of the final deployment configuration. The previous Vite/React implementation remains available in Git history.
