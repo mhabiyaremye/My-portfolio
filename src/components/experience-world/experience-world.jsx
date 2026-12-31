@@ -228,8 +228,8 @@ function ExperienceWorld() {
       const seconds = time * 0.001;
       pointerX += (targetX - pointerX) * 0.035;
       pointerY += (targetY - pointerY) * 0.035;
-      const motion = reducedMotion ? 0 : seconds * 0.12;
-      const turn = motion + scroll * Math.PI * 1.6;
+      const motion = reducedMotion ? 0 : seconds * 0.24;
+      const turn = motion + scroll * Math.PI * 1.6 + pointerX;
       const tilt = pointerY + Math.sin(scroll * Math.PI * 2) * 0.12;
       const projection = perspective(Math.PI / 3.2, width / Math.max(height, 1), 0.1, 40);
       const horizontalOffset = width < 640 ? -0.08 : -0.92;
@@ -247,12 +247,12 @@ function ExperienceWorld() {
       gl.uniformMatrix4fv(projectionLocation, false, projection);
       gl.uniformMatrix4fv(viewLocation, false, view);
 
-      const sphereModel = rotation(tilt * 0.6, turn, motion * 0.3, 0, 0, 0);
+      const float = reducedMotion ? 0 : Math.sin(seconds * 0.42) * 0.12;\n      const sphereModel = rotation(tilt * 0.6, turn, motion * 0.3, 0, float, 0);
       drawMesh(sphere, sphereModel, [0.24, 0.28, 0.25]);
       drawMesh(sphereGrid, sphereModel, [0.48, 0.52, 0.45], gl.LINES);
-      drawMesh(torus, rotation(0.72 + pointerY, turn * 0.62, 0.38, 0, 0, 0), [0.66, 0.34, 0.22]);
-      drawMesh(torus, rotation(1.18, -turn * 0.46, -0.56, 0, 0, 0), [0.34, 0.43, 0.35]);
-      drawMesh(torus, rotation(-0.42, turn * 0.28, 0.94, 0, 0, 0), [0.72, 0.59, 0.40]);
+      drawMesh(torus, rotation(0.72 + pointerY, turn * 0.62, 0.38, 0, float * 0.7, 0), [0.66, 0.34, 0.22]);
+      drawMesh(torus, rotation(1.18, -turn * 0.46, -0.56, 0, -float * 0.55, 0), [0.34, 0.43, 0.35]);
+      drawMesh(torus, rotation(-0.42, turn * 0.28, 0.94, 0, float * 0.35, 0), [0.72, 0.59, 0.40]);
 
       if (!reducedMotion) frame = window.requestAnimationFrame(render);
     };
