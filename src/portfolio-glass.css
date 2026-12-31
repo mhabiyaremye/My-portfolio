@@ -769,7 +769,7 @@ section {
 }
 
 @media (max-width: 380px) {
-  .project-card__title {
+  #top .project-card__title {
     font-size: 1.28rem;
   }
 
