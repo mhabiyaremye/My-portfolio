@@ -86,7 +86,7 @@ export default function ExperienceScene() {
       let previousTime = 0;
 
       const render = (time: number) => {
-        if (!running || cancelled || !renderer || !scene) return;
+        if (!running || cancelled || !renderer || !scene || !threeModule) return;
         animationFrame = requestAnimationFrame(render);
 
         const delta = previousTime === 0 ? 0 : Math.min((time - previousTime) / 1000, 0.05);
@@ -146,13 +146,45 @@ export default function ExperienceScene() {
       render(performance.now());
     };
 
-    let threeModule: typeof import("three");
+    type ThreeRuntime = Pick<
+      typeof import("three"),
+      | "AmbientLight"
+      | "BufferGeometry"
+      | "DirectionalLight"
+      | "IcosahedronGeometry"
+      | "MathUtils"
+      | "Material"
+      | "Mesh"
+      | "MeshStandardMaterial"
+      | "PerspectiveCamera"
+      | "PointLight"
+      | "Scene"
+      | "TorusGeometry"
+      | "TorusKnotGeometry"
+      | "WebGLRenderer"
+    >;
+    let threeModule: ThreeRuntime | undefined;
     let camera: import("three").PerspectiveCamera;
 
     const initialize = async () => {
       try {
         // Keep Three.js out of the initial page bundle; load it only after idle hydration.
-        const THREE = await import("three");
+        const THREE = await import("three").then((module) => ({
+          AmbientLight: module.AmbientLight,
+          BufferGeometry: module.BufferGeometry,
+          DirectionalLight: module.DirectionalLight,
+          IcosahedronGeometry: module.IcosahedronGeometry,
+          MathUtils: module.MathUtils,
+          Material: module.Material,
+          Mesh: module.Mesh,
+          MeshStandardMaterial: module.MeshStandardMaterial,
+          PerspectiveCamera: module.PerspectiveCamera,
+          PointLight: module.PointLight,
+          Scene: module.Scene,
+          TorusGeometry: module.TorusGeometry,
+          TorusKnotGeometry: module.TorusKnotGeometry,
+          WebGLRenderer: module.WebGLRenderer,
+        }));
         if (cancelled) return;
         threeModule = THREE;
 
@@ -291,7 +323,7 @@ export default function ExperienceScene() {
       disposeScene?.();
       window.removeEventListener("pointermove", updatePointer);
 
-      if (scene) {
+      if (scene && threeModule) {
         scene.traverse((object) => {
           if ("geometry" in object && object.geometry instanceof threeModule.BufferGeometry) {
             object.geometry.dispose();
