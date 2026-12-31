@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
       </svg>
       <span class="brand-name">{profile.name}</span>
     </a>
-    <details class="primary-nav-menu">
+    <details class="primary-nav-menu" open>
       <summary aria-label="Toggle site navigation">
         <span class="menu-label">Menu</span>
         <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
@@ -34,6 +34,15 @@ const year = new Date().getFullYear();
       </nav>
     </details>
   </header>
+  <script>
+    const navigationMenu = document.querySelector<HTMLDetailsElement>(".primary-nav-menu");
+    const compactNavigation = window.matchMedia("(max-width: 900px)");
+    const syncNavigationMenu = () => {
+      if (navigationMenu) navigationMenu.open = !compactNavigation.matches;
+    };
+    syncNavigationMenu();
+    compactNavigation.addEventListener("change", syncNavigationMenu);
+  </script>
 
   <main id="top">
     <section class="hero section-shell" aria-labelledby="hero-title" data-scene-state="hero">
