@@ -120,6 +120,10 @@ const year = new Date().getFullYear();
           <span class="fact-label">Education</span>
           <div><strong>{education.qualification}</strong><span>{education.institution} · {education.result}</span></div>
         </div>
+        <div class="certification-row">
+          <span class="fact-label">Credentials</span>
+          <ul>{certifications.map((certificate) => <li>{certificate}</li>)}</ul>
+        </div>
       </div>
     </section>
 
