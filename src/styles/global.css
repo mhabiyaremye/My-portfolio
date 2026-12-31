@@ -23,7 +23,7 @@
 html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body { min-width: 320px; min-height: 100vh; margin: 0; }
 a { color: inherit; }
-a:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 5px; }
+a:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 5px; }\n.skip-link { position: fixed; z-index: 20; top: .75rem; left: .75rem; padding: .75rem 1rem; transform: translateY(-160%); color: var(--paper); background: var(--ink); font-size: .8rem; text-decoration: none; }\n.skip-link:focus { transform: translateY(0); }
 .site-header, .site-footer, .section-shell { padding-inline: var(--gutter); }
 .site-header { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; min-height: 6.5rem; border-bottom: 1px solid var(--line); }
 .wordmark { font-size: 1.35rem; font-weight: 700; letter-spacing: -.09em; text-decoration: none; }
