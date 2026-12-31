@@ -1,4 +1,5 @@
 import "./about.css";
+
 function AboutSection() {
   return (
     <section id="about" className="about-section">
@@ -31,9 +32,18 @@ function AboutSection() {
 
           <p>
             My current development work includes Fleet Master Rwanda, a
-            multi-role fleet operations platform designed to bring vehicle,
-            driver, fuel, maintenance, document, budget, and operational
-            management into one system.
+            multi-company fleet operations platform for organizations managing
+            vehicles in Rwanda. It brings vehicle availability, driver
+            assignments and history, maintenance, fuel budgeting, trips,
+            expenses, and operational administration into one system, with
+            firm-level data boundaries and role-based access.
+          </p>
+
+          <p>
+            I’m also building an authenticated IT support platform and
+            designing a configurable procurement, inventory, and asset
+            management product. These projects help me apply software
+            engineering principles to real operational problems.
           </p>
 
           <p>
