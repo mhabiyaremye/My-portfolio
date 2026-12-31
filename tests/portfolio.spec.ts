@@ -5,9 +5,9 @@ test("renders the portfolio and its main sections", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle(/Habiyaremye Mustakim/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Technology should feel",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("HABIYAREMYEMustakim");
+  await expect(page.locator(".hero-name-first")).toHaveAttribute("data-echo", "HABIYAREMYE");
+  await expect(page.locator(".hero-name-last")).toHaveAttribute("data-echo", "MUSTAKIM");
 
   for (const section of ["about", "capabilities", "work", "experience", "credentials", "contact"]) {
     await expect(page.locator(`#${section}`)).toBeAttached();
@@ -149,6 +149,7 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".hero-name-art")).toBeVisible();
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(documentWidth).toBeLessThanOrEqual(390);
 
