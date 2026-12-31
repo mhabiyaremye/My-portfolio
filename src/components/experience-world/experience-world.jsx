@@ -15,7 +15,7 @@ void main() {
   p *= pulse;
   vec4 viewPosition = uView * vec4(p, 1.0);
   gl_Position = uProjection * viewPosition;
-  gl_PointSize = max(1.0, aSize * (260.0 / -viewPosition.z));
+  gl_PointSize = max(1.0, aSize * (18.0 / -viewPosition.z));
   vColor = aColor;
   vDepth = clamp((-viewPosition.z - 2.0) / 12.0, 0.0, 1.0);
 }
