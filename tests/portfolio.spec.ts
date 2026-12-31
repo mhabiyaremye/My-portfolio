@@ -153,12 +153,16 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(documentWidth).toBeLessThanOrEqual(390);
 
-  const sceneOpacity = await page.locator(".experience-scene").evaluate(
-    (element) => Number(getComputedStyle(element).opacity),
-  );
-  // Keep the monogram visible on mobile without allowing it to dominate content.
-  expect(sceneOpacity).toBeGreaterThanOrEqual(0.2);
-  expect(sceneOpacity).toBeLessThanOrEqual(0.25);
+  await expect(page.locator(".hero-bottom")).not.toContainText("Selected work");
+  await expect(page.locator(".experience-scene")).toBeHidden();
+  await expect(page.locator(".scene-fallback")).toBeHidden();
+
+  const brandBox = await page.locator(".brand-lockup").boundingBox();
+  const navBox = await page.locator(".primary-nav").boundingBox();
+  expect(brandBox).not.toBeNull();
+  expect(navBox).not.toBeNull();
+  expect(brandBox!.x + brandBox!.width).toBeLessThanOrEqual(navBox!.x);
+  expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(390);
 });
 
 test("keeps page content available while the deferred 3D scene loads", async ({ page }) => {
