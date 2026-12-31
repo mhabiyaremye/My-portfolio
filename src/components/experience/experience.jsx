@@ -2,12 +2,12 @@ import "./experience.css";
 
 const roles = [
   {
-    date: "11 NOV 2026 — PRESENT",
+    date: "11 NOVEMBER 2026 — PRESENT",
     location: "Kigali, Rwanda",
     title: "IT Support Technician",
     company: "Nexbridge",
     type: "FULL-TIME",
-    description: "Providing day-to-day technical support across employee devices, workplace systems and connectivity. Troubleshooting hardware and software issues, supporting user access, maintaining endpoint readiness and documenting technical work to keep operations running.",
+    description: "Providing day-to-day technical support across employee devices, workplace systems, and connectivity. Troubleshooting hardware and software issues, supporting user access, maintaining endpoint readiness, and documenting technical work to keep operations running.",
     tags: ["IT Support", "Endpoint Support", "Troubleshooting", "Networking", "User Assistance"]
   },
   {
@@ -16,16 +16,16 @@ const roles = [
     title: "Freelance Software Developer",
     company: "Independent Software Development",
     type: "FREELANCE",
-    description: "Developing practical web applications and software projects independently. Work includes frontend interfaces, backend APIs, relational databases, authentication, application workflows and version-controlled delivery.",
+    description: "Developing practical web applications and software projects independently. My work includes frontend interfaces, backend APIs, relational databases, authentication, application workflows, and version-controlled delivery.",
     tags: ["React", "JavaScript", "TypeScript", "Node.js", "Express", "PostgreSQL"]
   },
   {
-    date: "OCT 2023 — JUL 2025",
+    date: "OCTOBER 2023 — JULY 2025",
     location: "Kigali, Rwanda",
     title: "IT Intern",
     company: "Ubumwe Grande Hotel",
     type: "EARLIER EXPERIENCE",
-    description: "Supported day-to-day technology operations through user assistance, hardware and software troubleshooting, network support and maintenance of workplace technology.",
+    description: "Supported day-to-day technology operations through user assistance, hardware and software troubleshooting, network support, and workplace technology maintenance.",
     tags: ["IT Support", "Hardware", "Software Support", "Networking"]
   }
 ];
@@ -36,7 +36,7 @@ function ExperienceSection() {
       <div className="section-heading">
         <span>EXPERIENCE</span>
         <h2>Where technology meets the day-to-day.</h2>
-        <p>My professional work in IT support, alongside independent software development.</p>
+        <p>My professional experience in IT support, alongside my independent software development work.</p>
       </div>
       <div className="experience-list">
         {roles.map((role) => (
