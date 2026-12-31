@@ -83,6 +83,18 @@ test("WebGL initialization failure keeps the static scene available", async ({ p
   await expect(scene.locator("canvas")).toHaveCount(0);
 });
 
+test("low-power devices use a reduced 3D rendering profile", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", {
+      configurable: true,
+      value: 2,
+    });
+  });
+
+  await page.goto("/");
+  await expect(page.locator(".experience-scene")).toHaveAttribute("data-render-profile", "low-power");
+});
+
 test("WebGL context loss pauses rendering and context restoration resumes it", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".experience-scene");
