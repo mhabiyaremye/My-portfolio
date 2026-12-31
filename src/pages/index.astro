@@ -35,9 +35,9 @@ const year = new Date().getFullYear();
         <p class="eyebrow"><span class="availability-dot" aria-hidden="true"></span>{profile.location} <span class="eyebrow-divider">/</span> {profile.role}</p>
         <div class="hero-artwork" aria-label="Name artwork">
           <p class="hero-art-label">A personal identity / Kigali, Rwanda</p>
-          <h1 id="hero-title" class="hero-name-art">
-            <span class="hero-name-first" data-echo="HABIYAREMYE">HABIYAREMYE</span>
-            <span class="hero-name-last" data-echo="MUSTAKIM">Mustakim</span>
+          <h1 id="hero-title" class="hero-name-art" aria-label={profile.name}>
+            <span class="hero-name-first" data-echo="HABIYAREMYE" aria-hidden="true">HABIYAREMYE</span>
+            <span class="hero-name-last" data-echo="MUSTAKIM" aria-hidden="true">Mustakim</span>
           </h1>
           <div class="hero-art-caption">
             <span>Habiyaremye Mustakim</span>

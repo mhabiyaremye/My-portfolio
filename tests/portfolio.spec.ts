@@ -5,7 +5,7 @@ test("renders the portfolio and its main sections", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle(/Habiyaremye Mustakim/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("HABIYAREMYEMustakim");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute("aria-label", "Habiyaremye Mustakim");
   await expect(page.locator(".hero-name-first")).toHaveAttribute("data-echo", "HABIYAREMYE");
   await expect(page.locator(".hero-name-last")).toHaveAttribute("data-echo", "MUSTAKIM");
 
