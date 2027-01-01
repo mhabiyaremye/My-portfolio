@@ -496,3 +496,76 @@ test("Rapier driving session collides with the bounded arena perimeter", async (
   await expect.poll(async () => Number(await section.getAttribute("data-speed"))).toBeLessThan(0.5);
   await expect(section).toHaveAttribute("data-input-state", "neutral");
 });
+
+test("driving touch controls remain usable without mobile horizontal overflow", async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const section = page.locator("#driving-experience");
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+
+    const measurements = await page.evaluate(() => {
+      const controls = [...document.querySelectorAll<HTMLButtonElement>(".driving-control")];
+      return {
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        controls: controls.map((control) => {
+          const rect = control.getBoundingClientRect();
+          return { width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+        }),
+      };
+    });
+
+    expect(measurements.documentWidth).toBeLessThanOrEqual(measurements.viewportWidth);
+    expect(measurements.controls).toHaveLength(4);
+    for (const control of measurements.controls) {
+      expect(control.width).toBeGreaterThanOrEqual(44);
+      expect(control.height).toBeGreaterThanOrEqual(44);
+      expect(control.left).toBeGreaterThanOrEqual(0);
+      expect(control.right).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test("driving steering changes the vehicle path and braking reduces speed", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+  const stage = page.getByTestId("driving-stage");
+  const reset = page.getByRole("button", { name: "Reset vehicle" });
+  await stage.focus();
+
+  await page.keyboard.down("w");
+  await page.waitForTimeout(1_200);
+  await page.keyboard.up("w");
+  const initialPosition = (await section.getAttribute("data-position"))!.split(",").map(Number);
+  expect(Math.abs(initialPosition[0] ?? 0)).toBeGreaterThan(1);
+
+  await reset.click();
+  await stage.focus();
+  await page.keyboard.down("w");
+  await page.keyboard.down("d");
+  await page.waitForTimeout(1_500);
+  await page.keyboard.up("d");
+  await page.keyboard.up("w");
+  const steeredPosition = (await section.getAttribute("data-position"))!.split(",").map(Number);
+  expect(Math.abs(steeredPosition[1] ?? 0)).toBeGreaterThan(0.2);
+
+  await reset.click();
+  await stage.focus();
+  await page.keyboard.down("w");
+  await page.waitForTimeout(1_200);
+  await page.keyboard.up("w");
+  const speedBeforeBraking = Number(await section.getAttribute("data-speed"));
+  expect(speedBeforeBraking).toBeGreaterThan(1);
+
+  await page.keyboard.down("s");
+  await page.waitForTimeout(800);
+  await page.keyboard.up("s");
+  const speedAfterBraking = Number(await section.getAttribute("data-speed"));
+  expect(speedAfterBraking).toBeLessThan(speedBeforeBraking * 0.75);
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+});
+
