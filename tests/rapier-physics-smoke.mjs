@@ -115,7 +115,6 @@ try {
     `Rapier barrier test passed: chassis stopped at z=${collisionPosition.z.toFixed(2)} before barrier at z=${barrierNearFace.toFixed(2)}.`,
   );
 
-  world.removeVehicleController(collisionVehicle);
   world.removeVehicleController(vehicle);
 } finally {
   world.free();
