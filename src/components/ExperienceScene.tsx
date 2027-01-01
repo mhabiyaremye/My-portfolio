@@ -50,7 +50,7 @@ export default function ExperienceScene() {
 
     const initializePhysics = async () => {
       try {
-        const bodyHeight = await runBrowserPhysicsProbe();
+        const bodyHeight = await runBrowserPhysicsRuntimeProbe();
         if (cancelled) return;
         element.dataset.physicsBodyHeight = bodyHeight.toFixed(3);
         element.dataset.physicsProbe = "passed";

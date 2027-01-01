@@ -171,7 +171,7 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(390);
 });
 
-test("loads Rapier WebAssembly in the browser and simulates a rigid body", async ({ page }) => {
+test("browser physics runtime uses fixed steps and disposes safely", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".experience-scene");
 
@@ -337,16 +337,4 @@ test("contact success page is available as the form destination", async ({ page 
   await page.goto("/contact-success/");
   await expect(page.getByRole("heading", { name: /Your message is on its way/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Back to the portfolio/i })).toHaveAttribute("href", "/#contact");
-});
-
-
-test("browser physics runtime uses fixed steps and disposes safely", async ({ page }) => {
-  await page.goto("/");
-  const scene = page.locator(".experience-scene");
-  await expect(scene).toHaveAttribute("data-physics-state", "ready");
-  await expect(scene).toHaveAttribute("data-physics-probe", "passed");
-  const bodyHeight = Number(await scene.getAttribute("data-physics-body-height"));
-  expect(Number.isFinite(bodyHeight)).toBe(true);
-  expect(bodyHeight).toBeGreaterThanOrEqual(0.15);
-  expect(bodyHeight).toBeLessThanOrEqual(0.5);
 });
