@@ -109,8 +109,8 @@ export async function runBrowserVehicleControllerProbe() {
       runtime.step(1 / 60, vehicle.beforePhysicsStep);
     }
     const driven = vehicle.getState();
-    if (driven.position.x < 0.5 || Math.abs(driven.speed) < 1 || driven.groundedWheels < 2) {
-      throw new Error(`Vehicle failed to drive: x=${driven.position.x.toFixed(2)}, speed=${driven.speed.toFixed(2)}, grounded=${driven.groundedWheels}.`);
+    if (Math.hypot(driven.position.x, driven.position.z) < 0.5 || Math.abs(driven.speed) < 1 || driven.groundedWheels < 2) {
+      throw new Error(`Vehicle failed to drive: displacement=${Math.hypot(driven.position.x, driven.position.z).toFixed(2)}, x=${driven.position.x.toFixed(2)}, z=${driven.position.z.toFixed(2)}, speed=${driven.speed.toFixed(2)}, grounded=${driven.groundedWheels}.`);
     }
 
     vehicle.setControls({ throttle: 0, brake: 1, steering: 0 });

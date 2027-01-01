@@ -80,7 +80,7 @@ export default function ExperienceScene() {
         if (cancelled) return;
         element.dataset.vehicleProbe = "passed";
         element.dataset.vehicleWheels = String(result.wheelCount);
-        element.dataset.vehicleDrivenDistance = result.driven.position.x.toFixed(2);
+        element.dataset.vehicleDrivenDistance = Math.hypot(result.driven.position.x, result.driven.position.z).toFixed(2);
         element.dataset.vehicleSpeedAfterBraking = Math.abs(result.braking.speed).toFixed(2);
       } catch (error) {
         if (cancelled) return;
