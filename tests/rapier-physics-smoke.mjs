@@ -110,8 +110,24 @@ try {
   const barrierNearFace = 6 - 0.15;
   const chassisHalfLength = halfWidth;
 
+  const maximumSafeChassisZ = barrierNearFace - chassisHalfLength;
+  const collisionTolerance = 0.05;
+
+  assert.ok(
+    collisionPosition.z > 4.5,
+    `expected chassis to reach the barrier, got z=${collisionPosition.z.toFixed(3)}`,
+  );
+  assert.ok(
+    collisionPosition.z <= maximumSafeChassisZ + collisionTolerance,
+    `expected chassis to stop before the barrier (z <= ${(maximumSafeChassisZ + collisionTolerance).toFixed(3)}), got z=${collisionPosition.z.toFixed(3)}`,
+  );
+  assert.ok(
+    Math.abs(collisionVelocity.z) < 0.5,
+    `expected barrier collision to remove forward velocity, got vz=${collisionVelocity.z.toFixed(3)}`,
+  );
+
   console.log(
-    `Rapier barrier test passed: chassis stopped at z=${collisionPosition.z.toFixed(2)} before barrier at z=${barrierNearFace.toFixed(2)}.`,
+    `Rapier barrier collision test passed: chassis stopped at z=${collisionPosition.z.toFixed(2)} with vz=${collisionVelocity.z.toFixed(2)} before barrier at z=${barrierNearFace.toFixed(2)}.`,
   );
 
   world.removeVehicleController(vehicle);
