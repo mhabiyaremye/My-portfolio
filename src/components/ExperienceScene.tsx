@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { runBrowserPhysicsProbe } from "../lib/physics/createPhysicsWorld";
 
 type SceneMood = "hero" | "about" | "capabilities" | "work" | "experience" | "contact";
 type PointerPosition = { x: number; y: number };
@@ -39,6 +40,34 @@ export default function ExperienceScene() {
     mediaQuery.addEventListener("change", updateMotionPreference);
     return () => mediaQuery.removeEventListener("change", updateMotionPreference);
   }, []);
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element || !motionAllowed) return;
+
+    let cancelled = false;
+    element.dataset.physicsState = "loading";
+
+    const initializePhysics = async () => {
+      try {
+        const bodyHeight = await runBrowserPhysicsProbe();
+        if (cancelled) return;
+        element.dataset.physicsBodyHeight = bodyHeight.toFixed(3);
+        element.dataset.physicsProbe = "passed";
+        element.dataset.physicsState = "ready";
+      } catch (error) {
+        if (cancelled) return;
+        element.dataset.physicsState = "error";
+        element.dataset.physicsError = error instanceof Error ? error.name : "UnknownError";
+      }
+    };
+
+    void initializePhysics();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [motionAllowed]);
 
   useEffect(() => {
     const element = container.current;
@@ -338,6 +367,7 @@ export default function ExperienceScene() {
       className="experience-scene"
       data-active-scene={mood}
       data-webgl-state="loading"
+      data-physics-state="loading"
       aria-hidden="true"
     >
       <BrandMark />

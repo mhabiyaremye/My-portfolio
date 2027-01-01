@@ -171,6 +171,18 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(390);
 });
 
+test("loads Rapier WebAssembly in the browser and simulates a rigid body", async ({ page }) => {
+  await page.goto("/");
+  const scene = page.locator(".experience-scene");
+
+  await expect(scene).toHaveAttribute("data-physics-state", "ready", { timeout: 15_000 });
+  await expect(scene).toHaveAttribute("data-physics-probe", "passed");
+
+  const bodyHeight = Number(await scene.getAttribute("data-physics-body-height"));
+  expect(bodyHeight).toBeGreaterThanOrEqual(0.15);
+  expect(bodyHeight).toBeLessThanOrEqual(0.5);
+});
+
 test("keeps page content available while the deferred 3D scene loads", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
