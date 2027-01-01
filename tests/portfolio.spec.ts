@@ -358,3 +358,75 @@ test("contact success page is available as the form destination", async ({ page 
   await expect(page.getByRole("heading", { name: /Your message is on its way/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Back to the portfolio/i })).toHaveAttribute("href", "/#contact");
 });
+
+
+test("driving keyboard controls are scoped, responsive, and neutralize on release or blur", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+
+  // Typing elsewhere on the page must not steer the vehicle.
+  await page.keyboard.down("w");
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+
+  const stage = page.getByTestId("driving-stage");
+  await stage.focus();
+  await page.keyboard.down("w");
+  await expect(section).toHaveAttribute("data-input-state", "active");
+  await page.keyboard.up("w");
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+
+  await page.keyboard.down("a");
+  await expect(section).toHaveAttribute("data-input-state", "active");
+  await page.locator("#driving-title").click();
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+});
+
+test("driving touch controls use press-and-hold and release safely", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+
+  const accelerate = page.getByRole("button", { name: "Accelerate" });
+  const bounds = await accelerate.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.down();
+  await expect(section).toHaveAttribute("data-input-state", "active");
+  await page.mouse.up();
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.down();
+  await expect(section).toHaveAttribute("data-input-state", "active");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+  await page.mouse.up();
+});
+
+test("driving simulation pauses and neutralizes when the document is hidden", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+
+  const stage = page.getByTestId("driving-stage");
+  await stage.focus();
+  await page.keyboard.down("w");
+  await expect(section).toHaveAttribute("data-input-state", "active");
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(section).toHaveAttribute("data-session-state", "paused");
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(section).toHaveAttribute("data-session-state", "running");
+});
