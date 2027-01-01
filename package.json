@@ -12,10 +12,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test:physics": "node tests/rapier-physics-smoke.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
+    "@dimforge/rapier3d": "0.21.0",
     "astro": "^7.5.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
