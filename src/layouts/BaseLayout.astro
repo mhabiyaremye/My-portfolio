@@ -4,11 +4,13 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
   title = "Habiyaremye Mustakim — IT Support & Software Development",
   description = "The portfolio of Habiyaremye Mustakim, an IT support technician and software developer based in Kigali, Rwanda.",
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://mustakim-dev-portfolio.netlify.app");
@@ -20,6 +22,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://mustakim
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f3f0e9" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href={canonicalURL.href} />
     <meta property="og:type" content="website" />
