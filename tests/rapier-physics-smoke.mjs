@@ -99,7 +99,6 @@ try {
 
   // Give the vehicle chassis a controlled forward velocity so the barrier
   // assertion isolates rigid-body collision response from wheel-controller forces.
-  collisionChassis.setCcdEnabled(true);
   collisionChassis.setLinvel({ x: 0, y: 0, z: 8 }, true);
 
   for (let frame = 0; frame < 180; frame += 1) {
