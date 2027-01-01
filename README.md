@@ -1,13 +1,13 @@
 # Mustakim — Portfolio
 
-A content-first personal portfolio built with Astro, strict TypeScript and a small React island. The experience combines accessible semantic content, a full-name personal wordmark, and a scroll-responsive 3D geometric lettermark.
+A content-first personal portfolio built with Astro, strict TypeScript and a small React island. The experience combines accessible semantic content, a full-name personal wordmark, and a scroll-linked illustrated journey through the portfolio.
 
 ## Technology
 - Astro for static-first pages and content delivery
 - TypeScript with Astro's strict configuration
-- React for the interactive scene island
-- Three.js for real-time 3D rendering, dynamically loaded after idle hydration
-- Native Intersection Observer for section-aware lettermark movement
+- React for the interactive journey navigator
+- SVG/CSS for the illustrated car and route markers
+- Native scroll position and Intersection Observer for route progress and active section links
 - Playwright for browser-level regression tests
 - GitHub Actions for continuous integration
 - Netlify as the intended hosting platform
@@ -47,12 +47,10 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 
 ## Experience principles
 - Normal browser scrolling remains in control; there is no scroll hijacking.
-- The 3D geometric HM lettermark is decorative and never replaces essential page content.
-- The 3D renderer is dynamically imported after idle hydration.
-- Pointer movement and section visibility influence the scene.
-- Reduced-motion preferences and hidden-tab rendering are respected.
-- A static visual fallback is provided when reduced motion is enabled or WebGL is unavailable.
-- The scene uses capped device pixel ratio and low-power rendering preferences.
+- The journey graphic is navigation, not a separate game or physics simulation.
+- A small illustrated car follows normal document scroll progress; route markers link directly to portfolio sections.
+- All essential content remains semantic HTML and works without animation.
+- Reduced-motion preferences are respected; navigation remains fully usable.
 
 ## Project status
-The semantic portfolio sections, full-name identity system, deferred 3D lettermark, expanded credentials, verified project source links, icon-based contact links, Netlify Forms contact form, canonical/social metadata, WebGL recovery path, and Netlify build configuration are implemented on the rebuild branch. Remaining release work includes enabling Netlify Forms and configuring its email notification to the portfolio owner's inbox, cross-device visual review, performance checks on real hardware, and review of the connected Netlify site's account-level settings. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, full-name identity system, interactive journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms contact form, canonical/social metadata, and Netlify build configuration are implemented on the rebuild branch. Remaining release work includes enabling Netlify Forms and configuring its email notification to the portfolio owner's inbox, cross-device visual review, performance checks on real hardware, and review of the connected Netlify site's account-level settings. The previous Vite/React implementation remains available in Git history.

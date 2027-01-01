@@ -12,24 +12,19 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test:physics": "node tests/rapier-physics-smoke.mjs",
-    "test:e2e": "playwright test",
-    "test:input": "node --test tests/vehicle-input.test.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
-    "@dimforge/rapier3d-compat": "0.21.0",
     "astro": "^7.5.5",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "three": "^0.188.0"
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "typescript": "^6.0.3",
-    "@types/three": "^0.188.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.0.0"
   }

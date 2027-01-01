@@ -78,10 +78,6 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Run vehicle input contract tests
-        run: npm run test:input
-      - name: Run Rapier vehicle physics smoke test
-        run: npm run test:physics
       - name: Run Astro and TypeScript diagnostics
         run: npm run check
       - name: Build production site
