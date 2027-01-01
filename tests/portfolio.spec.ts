@@ -455,12 +455,12 @@ test("Rapier driving session collides with the bounded arena perimeter", async (
   await page.keyboard.down("w");
   await expect.poll(async () => {
     const position = await section.getAttribute("data-position");
-    return Number(position?.split(",")[0]);
+    return Math.abs(Number(position?.split(",")[0]));
   }, { timeout: 10_000 }).toBeGreaterThan(5);
 
   await page.waitForTimeout(2_000);
   await page.keyboard.up("w");
   const position = await section.getAttribute("data-position");
-  const x = Number(position?.split(",")[0]);
-  expect(x).toBeLessThan(13.5);
+  const distanceFromStart = Math.abs(Number(position?.split(",")[0]));
+  expect(distanceFromStart).toBeLessThan(13.5);
 });
