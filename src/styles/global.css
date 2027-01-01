@@ -605,3 +605,22 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 @media (prefers-reduced-motion: reduce) {
   .journey-obstacle, .journey-car { transition: none; }
 }
+
+
+/* Reveal each portfolio destination as it enters the visitor's journey. */
+@keyframes journey-section-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.content-section.journey-is-visible {
+  animation: journey-section-arrive .68s cubic-bezier(.2, .7, .25, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-section.journey-is-visible { animation: none; }
+}

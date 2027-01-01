@@ -363,3 +363,23 @@ test("journey obstacles remain visible and usable across screen widths", async (
     }
   }
 });
+
+
+test("portfolio sections unfold as visitors reach each journey destination", async ({ page }) => {
+  await page.goto("/");
+  for (const section of ["about", "capabilities", "work", "experience", "credentials", "contact"]) {
+    const destination = page.locator("#" + section);
+    await destination.scrollIntoViewIfNeeded();
+    await expect(destination).toHaveClass(/journey-is-visible/);
+  }
+});
+
+test("journey section reveals respect reduced-motion preferences", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const destination = page.locator("#about");
+  await destination.scrollIntoViewIfNeeded();
+  await expect(destination).toHaveClass(/journey-is-visible/);
+  const animationName = await destination.evaluate((element) => getComputedStyle(element).animationName);
+  expect(animationName).toBe("none");
+});

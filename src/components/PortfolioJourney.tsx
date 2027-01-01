@@ -51,6 +51,11 @@ export default function PortfolioJourney() {
       });
     };
     const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("journey-is-visible");
+        }
+      }
       const visible = entries.filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setActiveStop((visible.target as HTMLElement).id);
