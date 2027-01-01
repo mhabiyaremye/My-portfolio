@@ -78,6 +78,71 @@ try {
     `Rapier smoke test passed: ${vehicle.numWheels()} wheels, ${wheelsInContact} grounded, x=${position.x.toFixed(2)}, speed=${speed.toFixed(2)}.`,
   );
 
+
+  // Run a second vehicle into a fixed barrier to verify solid collision response.
+  const barrier = world.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(2, 0.75, 4),
+  );
+  world.createCollider(RAPIER.ColliderDesc.cuboid(0.15, 0.75, 2), barrier);
+
+  const collisionChassis = world.createRigidBody(
+    RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(0, 0.32, 4)
+      .setLinearDamping(0.15)
+      .setAngularDamping(1),
+  );
+  world.createCollider(
+    RAPIER.ColliderDesc.cuboid(halfWidth * 2, halfHeight, halfWidth)
+      .setDensity(100),
+    collisionChassis,
+  );
+
+  const collisionVehicle = world.createVehicleController(collisionChassis);
+  for (const wheelPosition of wheelPositions) {
+    collisionVehicle.addWheel(
+      { ...wheelPosition, z: wheelPosition.z + 4 },
+      { x: 0, y: -1, z: 0 },
+      { x: 0, y: 0, z: -1 },
+      halfHeight,
+      halfHeight / 4,
+    );
+  }
+
+  for (let wheel = 0; wheel < collisionVehicle.numWheels(); wheel += 1) {
+    collisionVehicle.setWheelSuspensionStiffness(wheel, 100);
+    collisionVehicle.setWheelSuspensionCompression(wheel, 10);
+    collisionVehicle.setWheelSuspensionRelaxation(wheel, 10);
+    collisionVehicle.setWheelFrictionSlip(wheel, 4);
+  }
+
+  for (let frame = 0; frame < 360; frame += 1) {
+    for (let wheel = 0; wheel < collisionVehicle.numWheels(); wheel += 1) {
+      collisionVehicle.setWheelEngineForce(wheel, 45);
+      collisionVehicle.setWheelBrake(wheel, 0);
+    }
+
+    collisionVehicle.updateVehicle(world.timestep, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
+    world.step();
+  }
+
+  const collisionPosition = collisionChassis.translation();
+  const barrierFront = 2 - 0.15;
+  const chassisHalfLength = halfWidth * 2;
+
+  assert.ok(
+    collisionPosition.x > 0.5,
+    `expected collision vehicle to approach barrier, got x=${collisionPosition.x.toFixed(3)}`,
+  );
+  assert.ok(
+    collisionPosition.x < barrierFront + chassisHalfLength,
+    `vehicle passed through barrier: chassis x=${collisionPosition.x.toFixed(3)}, barrier front=${barrierFront.toFixed(3)}`,
+  );
+
+  console.log(
+    `Rapier barrier test passed: chassis stopped at x=${collisionPosition.x.toFixed(2)} before barrier at x=${barrierFront.toFixed(2)}.`,
+  );
+
+  world.removeVehicleController(collisionVehicle);
   world.removeVehicleController(vehicle);
 } finally {
   world.free();
