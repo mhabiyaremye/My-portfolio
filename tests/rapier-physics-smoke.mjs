@@ -82,12 +82,12 @@ try {
   // Compare two identical vehicles on the same surface: one coasts and one brakes.
   // Accelerating through the controller first gives both vehicles realistic wheel rotation.
   const brakingVehicles = [
-    { x: -3, brake: 0, label: "coasting" },
-    { x: 3, brake: 30, label: "braking" },
-  ].map(({ x, brake, label }) => {
+    { z: -3, brake: 0, label: "coasting" },
+    { z: 3, brake: 30, label: "braking" },
+  ].map(({ z, brake, label }) => {
     const brakingChassis = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(x, 0.32, -10)
+        .setTranslation(-10, 0.32, z)
         .setLinearDamping(0.15)
         .setAngularDamping(1),
     );
