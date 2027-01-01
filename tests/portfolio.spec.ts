@@ -171,6 +171,46 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(390);
 });
 
+test("portfolio layout and navigation fit common mobile, tablet, and desktop widths", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+
+  for (const width of [320, 360, 390, 420, 520, 680, 768, 900, 901, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+
+    const layout = await page.evaluate(() => {
+      const brand = document.querySelector(".brand-lockup")?.getBoundingClientRect();
+      const menu = document.querySelector(".primary-nav-menu > summary")?.getBoundingClientRect();
+      const navigation = document.querySelector(".primary-nav")?.getBoundingClientRect();
+      return {
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        brandRight: brand ? brand.right : null,
+        menuLeft: menu ? menu.left : null,
+        menuRight: menu ? menu.right : null,
+        menuVisible: !!menu && getComputedStyle(document.querySelector(".primary-nav-menu > summary")!).display !== "none",
+        navigationVisible: !!navigation && getComputedStyle(document.querySelector(".primary-nav")!).display !== "none",
+        navigationRight: navigation ? navigation.right : null,
+      };
+    });
+
+    expect(layout.documentWidth, `document overflow at ${width}px`).toBeLessThanOrEqual(layout.viewportWidth);
+    if (width <= 900) {
+      expect(layout.menuVisible, `compact menu visibility at ${width}px`).toBe(true);
+      expect(layout.navigationVisible, `compact navigation should start collapsed at ${width}px`).toBe(false);
+      expect(layout.brandRight).not.toBeNull();
+      expect(layout.menuLeft).not.toBeNull();
+      expect(layout.brandRight!).toBeLessThanOrEqual(layout.menuLeft!);
+      expect(layout.menuRight!).toBeLessThanOrEqual(width);
+    } else {
+      expect(layout.menuVisible, `desktop menu toggle should be hidden at ${width}px`).toBe(false);
+      expect(layout.navigationVisible, `desktop navigation visibility at ${width}px`).toBe(true);
+      expect(layout.navigationRight).not.toBeNull();
+      expect(layout.navigationRight!).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test("driving session persists and pauses safely when the scene is hidden", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".experience-scene");
