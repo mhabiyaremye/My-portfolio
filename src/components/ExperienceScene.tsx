@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { runBrowserPhysicsProbe } from "../lib/physics/createPhysicsWorld";
+import { runBrowserPhysicsRuntimeProbe } from "../lib/physics/createPhysicsWorld";
 
 type SceneMood = "hero" | "about" | "capabilities" | "work" | "experience" | "contact";
 type PointerPosition = { x: number; y: number };
