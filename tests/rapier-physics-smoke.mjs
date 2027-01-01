@@ -81,7 +81,7 @@ try {
 
   // Run a second vehicle into a fixed barrier to verify solid collision response.
   const barrier = world.createRigidBody(
-    RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0.75, 2),
+    RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0.75, 6),
   );
   world.createCollider(RAPIER.ColliderDesc.cuboid(2, 0.75, 0.15), barrier);
 
@@ -126,15 +126,15 @@ try {
   }
 
   const collisionPosition = collisionChassis.translation();
-  const barrierFront = 2 + 0.15;
+  const barrierFront = 6 - 0.15;
   const chassisHalfLength = halfWidth;
 
   assert.ok(
-    collisionPosition.z < 3.5,
-    `expected collision vehicle to approach barrier along -Z, got z=${collisionPosition.z.toFixed(3)}`,
+    collisionPosition.z > 4.5,
+    `expected collision vehicle to approach barrier along +Z, got z=${collisionPosition.z.toFixed(3)}`,
   );
   assert.ok(
-    collisionPosition.z > barrierFront - chassisHalfLength,
+    collisionPosition.z < barrierFront - chassisHalfLength,
     `vehicle passed through barrier: chassis z=${collisionPosition.z.toFixed(3)}, barrier near face=${barrierFront.toFixed(3)}`,
   );
 
