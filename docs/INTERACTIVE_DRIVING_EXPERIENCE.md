@@ -11,7 +11,7 @@ Turn the existing vehicle physics prototype into a deliberate, accessible portfo
 - Keep Rapier authoritative. The Three.js vehicle is a render-only representation of the chassis transform; it must never implement its own movement.
 - Expose one typed control contract shared by keyboard, pointer/touch controls, the driving session, and tests.
 - Scope keyboard handling to a focusable driving surface. Never capture arrow keys or WASD globally while a visitor is navigating or typing elsewhere on the portfolio.
-- Use press-and-hold touch/pointer controls with window-level pointer-up/pointer-cancel handling and guaranteed neutralisation on window blur, visibility loss, and component teardown.
+- Use press-and-hold touch/pointer controls with window-level pointer-up/pointer-cancel handling and guaranteed neutralisation on window blur, visibility loss, and component teardown. Verify pointer cancellation in a browser-level regression test, not only ordinary pointer release.
 - Pause the physics session when the demo is outside the viewport or the document is hidden. Resume the same session without resetting the vehicle.
 - Keep controls usable without WebGL where practical; announce status and instructions through semantic HTML rather than relying on canvas content.
 
@@ -21,7 +21,7 @@ Turn the existing vehicle physics prototype into a deliberate, accessible portfo
 2. **Accessible controls:** focus-scoped keyboard controls plus large touch-friendly press-and-hold buttons; visible instructions and speed/status text.
 3. **Vehicle presentation:** follow the Rapier chassis with a stable top-down DOM/CSS camera, keep the vehicle in frame, and avoid coupling camera movement to the decorative monogram. (Initial follow view is implemented.)
 4. **Small test environment:** bounded drivable ground, visible perimeter, and collision response using fixed Rapier colliders. (Initial 28 m × 16 m arena is implemented.)
-5. **Verification:** unit-level input mapping tests, Rapier acceleration/steering/braking/collision probes, Playwright keyboard and touch interaction tests, pause/resume and teardown tests, and desktop/mobile visual review.
+5. **Verification:** unit-level input mapping tests, Rapier acceleration/steering/braking/collision probes, Playwright keyboard and touch interaction tests (including pointer cancellation), pause/resume and teardown tests, and desktop/mobile visual review.
 
 ## Acceptance criteria
 

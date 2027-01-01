@@ -569,3 +569,29 @@ test("driving steering changes the vehicle path and braking reduces speed", asyn
   await expect(section).toHaveAttribute("data-input-state", "neutral");
 });
 
+
+
+test("driving touch controls neutralize when a pointer is cancelled", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+
+  const accelerate = page.getByRole("button", { name: "Accelerate" });
+  await accelerate.scrollIntoViewIfNeeded();
+  const bounds = await accelerate.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.down();
+  await expect(section).toHaveAttribute("data-input-state", "active");
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new PointerEvent("pointercancel", {
+      pointerId: 1,
+      bubbles: true,
+    }));
+  });
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+  await expect(section).toHaveAttribute("data-session-state", "running");
+  await page.mouse.up();
+});
