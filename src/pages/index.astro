@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ExperienceScene from "../components/ExperienceScene";
+import DrivingExperience from "../components/DrivingExperience";
 import { capabilities, certifications, education, experience, profile, projects } from "../data/portfolio";
 
 const year = new Date().getFullYear();
@@ -131,6 +132,8 @@ const year = new Date().getFullYear();
         <p class="work-note">Project statuses are shown honestly; active and internal development work is not presented as a public production launch.</p>
       </div>
     </section>
+
+    <DrivingExperience client:visible />
 
     <section class="content-section section-shell experience-section" id="experience" aria-labelledby="experience-title" data-scene-state="experience">
       <div class="section-kicker">Experience</div>

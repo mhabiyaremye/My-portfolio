@@ -54,3 +54,14 @@ test("recomputing after key release returns to neutral", () => {
   assert.equal(isVehicleControlKey("ArrowDown"), true);
   assert.equal(isVehicleControlKey("Escape"), false);
 });
+
+
+test("combines keyboard and press-and-hold controls safely", async () => {
+  const { getCombinedVehicleControls } = await import("../src/lib/physics/vehicleInput.ts");
+  assert.deepEqual(getCombinedVehicleControls(new Set(["w", "a"]), new Set(["right", "brake"])),
+    { throttle: 0, brake: 1, steering: 0 });
+  assert.deepEqual(getCombinedVehicleControls(new Set(), new Set(["accelerate", "left"])),
+    { throttle: 1, brake: 0, steering: -1 });
+  assert.deepEqual(getCombinedVehicleControls(new Set(), new Set()),
+    { throttle: 0, brake: 0, steering: 0 });
+});
