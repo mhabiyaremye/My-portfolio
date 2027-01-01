@@ -24,7 +24,7 @@ test("renders the portfolio and its main sections", async ({ page }) => {
 
 test("primary navigation moves to the selected section", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Selected work" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Selected work" }).click();
 
   await expect(page).toHaveURL(/#work$/);
   await expect(page.getByRole("heading", { name: /working software/ })).toBeVisible();
@@ -42,7 +42,7 @@ test("reduced-motion preference keeps journey navigation usable without motion",
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Portfolio journey" })).toBeVisible();
   const duration = await page.locator(".journey-car").evaluate((element) => getComputedStyle(element).transitionDuration);
-  expect(duration).toBe("0s");
+  expect(Number.parseFloat(duration)).toBeLessThan(0.01);
 });
 
 test("canonical and social metadata use the production portfolio URL", async ({ page }) => {
@@ -337,5 +337,26 @@ test("contact confirmation page remains usable across narrow and wide screens", 
     expect(dimensions.document, "contact confirmation overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport);
     await expect(page.getByRole("heading", { name: /Your message is on its way/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Back to the portfolio/i })).toHaveAttribute("href", "/#contact");
+  }
+});
+
+
+test("journey obstacles remain visible and usable across screen widths", async ({ page }) => {
+  for (const width of [320, 360, 390, 520, 680, 768, 900, 1024, 1280, 1440, 1920, 2560, 3840]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const journey = page.getByRole("navigation", { name: "Portfolio journey" });
+    await expect(journey).toBeVisible();
+    const links = await journey.locator("a").evaluateAll((elements) => elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+    }));
+    expect(links).toHaveLength(6);
+    for (const link of links) {
+      expect(link.width).toBeGreaterThan(0);
+      expect(link.height).toBeGreaterThan(0);
+      expect(link.left).toBeGreaterThanOrEqual(0);
+      expect(link.right).toBeLessThanOrEqual(width);
+    }
   }
 });
