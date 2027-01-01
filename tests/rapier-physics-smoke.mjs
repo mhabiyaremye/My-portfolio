@@ -71,7 +71,7 @@ try {
   ).filter(Boolean).length;
 
   assert.ok(position.x > 0.5, `expected forward movement, got x=${position.x.toFixed(3)}`);
-  assert.ok(speed > 0.1, `expected non-zero vehicle speed, got ${speed.toFixed(3)}`);
+  assert.ok(Math.abs(speed) > 0.1, `expected non-zero vehicle speed, got ${speed.toFixed(3)}`);
   assert.ok(wheelsInContact >= 2, `expected at least two wheels on the ground, got ${wheelsInContact}`);
 
   console.log(
