@@ -83,7 +83,7 @@ try {
   // Accelerating through the controller first gives both vehicles realistic wheel rotation.
   const brakingVehicles = [
     { z: -3, brake: 0, label: "coasting" },
-    { z: 3, brake: 30, label: "braking" },
+    { z: 3, brake: 5, label: "braking" },
   ].map(({ z, brake, label }) => {
     const brakingChassis = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
@@ -143,7 +143,7 @@ try {
     }
   }
 
-  for (let frame = 0; frame < 30; frame += 1) {
+  for (let frame = 0; frame < 60; frame += 1) {
     for (const { vehicle: brakingVehicle } of brakingVehicles) {
       brakingVehicle.updateVehicle(world.timestep, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
     }
