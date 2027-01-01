@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { runBrowserPhysicsRuntimeProbe } from "../lib/physics/createPhysicsWorld";
+import { runBrowserVehicleControllerProbe } from "../lib/physics/vehicleController";
 
 type SceneMood = "hero" | "about" | "capabilities" | "work" | "experience" | "contact";
 type PointerPosition = { x: number; y: number };
@@ -64,6 +65,30 @@ export default function ExperienceScene() {
 
     void initializePhysics();
 
+    return () => {
+      cancelled = true;
+    };
+  }, [motionAllowed]);
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element || !motionAllowed) return;
+    let cancelled = false;
+    const verifyVehicle = async () => {
+      try {
+        const result = await runBrowserVehicleControllerProbe();
+        if (cancelled) return;
+        element.dataset.vehicleProbe = "passed";
+        element.dataset.vehicleWheels = String(result.wheelCount);
+        element.dataset.vehicleDrivenDistance = result.driven.position.x.toFixed(2);
+        element.dataset.vehicleSpeedAfterBraking = Math.abs(result.braking.speed).toFixed(2);
+      } catch (error) {
+        if (cancelled) return;
+        element.dataset.vehicleProbe = "error";
+        element.dataset.vehicleError = error instanceof Error ? error.name : "UnknownError";
+      }
+    };
+    void verifyVehicle();
     return () => {
       cancelled = true;
     };

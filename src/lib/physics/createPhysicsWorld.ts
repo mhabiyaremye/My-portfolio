@@ -71,7 +71,7 @@ export async function createPhysicsRuntime(
   return {
     ...physics,
     fixedTimeStep,
-    step(frameDeltaSeconds: number): number {
+    step(frameDeltaSeconds: number, beforeEachStep?: () => void): number {
       if (disposed) throw new Error("Cannot step a disposed physics runtime.");
       if (!Number.isFinite(frameDeltaSeconds) || frameDeltaSeconds < 0) {
         throw new RangeError("frameDeltaSeconds must be a non-negative finite number.");
@@ -80,6 +80,7 @@ export async function createPhysicsRuntime(
       accumulator += Math.min(frameDeltaSeconds, maxFrameDelta);
       let subSteps = 0;
       while (accumulator >= fixedTimeStep && subSteps < maxSubSteps) {
+        beforeEachStep?.();
         world.step();
         accumulator -= fixedTimeStep;
         subSteps += 1;
