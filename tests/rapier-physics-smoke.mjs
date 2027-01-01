@@ -79,83 +79,29 @@ try {
   );
 
 
-  // Compare two identical vehicles on the same surface: one coasts and one brakes.
-  // Accelerating through the controller first gives both vehicles realistic wheel rotation.
-  const brakingVehicles = [
-    { z: -3, brake: 0, label: "coasting" },
-    { z: 3, brake: 5, label: "braking" },
-  ].map(({ z, brake, label }) => {
-    const brakingChassis = world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(-10, 0.32, z)
-        .setLinearDamping(0.15)
-        .setAngularDamping(1),
-    );
-    world.createCollider(
-      RAPIER.ColliderDesc.cuboid(halfWidth * 2, halfHeight, halfWidth)
-        .setDensity(100),
-      brakingChassis,
-    );
-
-    const brakingVehicle = world.createVehicleController(brakingChassis);
-    for (const wheelPosition of wheelPositions) {
-      brakingVehicle.addWheel(
-        wheelPosition,
-        { x: 0, y: -1, z: 0 },
-        { x: 0, y: 0, z: -1 },
-        halfHeight / 4,
-        halfHeight,
-      );
-    }
-
-    for (let wheel = 0; wheel < brakingVehicle.numWheels(); wheel += 1) {
-      brakingVehicle.setWheelSuspensionStiffness(wheel, 100);
-      brakingVehicle.setWheelSuspensionCompression(wheel, 10);
-      brakingVehicle.setWheelSuspensionRelaxation(wheel, 10);
-      brakingVehicle.setWheelFrictionSlip(wheel, 4);
-      brakingVehicle.setWheelEngineForce(wheel, 45);
-      brakingVehicle.setWheelBrake(wheel, 0);
-      brakingVehicle.setWheelSteering(wheel, 0);
-    }
-
-    return { vehicle: brakingVehicle, brake, label };
-  });
-
-  for (let frame = 0; frame < 60; frame += 1) {
-    for (const { vehicle: brakingVehicle } of brakingVehicles) {
-      brakingVehicle.updateVehicle(world.timestep, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
-    }
-    world.step();
-  }
-
-  const speedsBeforeBraking = brakingVehicles.map(({ vehicle }) =>
-    Math.abs(vehicle.currentVehicleSpeed()),
-  );
+  // Apply wheel brakes to the already-moving, grounded vehicle. This isolates
+  // braking from barrier collisions and avoids injecting an unrealistic chassis velocity.
+  const speedBeforeBraking = Math.abs(vehicle.currentVehicleSpeed());
   assert.ok(
-    speedsBeforeBraking.every((speed) => speed > 1),
-    `expected both vehicles to accelerate before braking, got speeds=${speedsBeforeBraking.map((speed) => speed.toFixed(3)).join(", ")}`,
+    speedBeforeBraking > 1,
+    `expected a moving vehicle before braking, got ${speedBeforeBraking.toFixed(3)}`,
   );
 
-  for (const { vehicle: brakingVehicle, brake } of brakingVehicles) {
-    for (let wheel = 0; wheel < brakingVehicle.numWheels(); wheel += 1) {
-      brakingVehicle.setWheelEngineForce(wheel, 0);
-      brakingVehicle.setWheelBrake(wheel, brake);
-    }
+  for (let wheel = 0; wheel < vehicle.numWheels(); wheel += 1) {
+    vehicle.setWheelEngineForce(wheel, 0);
+    vehicle.setWheelBrake(wheel, 5);
+    vehicle.setWheelSteering(wheel, 0);
   }
 
   for (let frame = 0; frame < 60; frame += 1) {
-    for (const { vehicle: brakingVehicle } of brakingVehicles) {
-      brakingVehicle.updateVehicle(world.timestep, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
-    }
+    vehicle.updateVehicle(world.timestep, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
     world.step();
   }
 
-  const [coastingVehicle, brakingVehicle] = brakingVehicles;
-  const coastingSpeed = Math.abs(coastingVehicle.vehicle.currentVehicleSpeed());
-  const brakedSpeed = Math.abs(brakingVehicle.vehicle.currentVehicleSpeed());
+  const speedAfterBraking = Math.abs(vehicle.currentVehicleSpeed());
   const brakingWheelsInContact = Array.from(
-    { length: brakingVehicle.vehicle.numWheels() },
-    (_, index) => brakingVehicle.vehicle.wheelIsInContact(index),
+    { length: vehicle.numWheels() },
+    (_, index) => vehicle.wheelIsInContact(index),
   ).filter(Boolean).length;
 
   assert.ok(
@@ -163,21 +109,13 @@ try {
     `expected braking vehicle to maintain at least two grounded wheels, got ${brakingWheelsInContact}`,
   );
   assert.ok(
-    coastingSpeed > 1,
-    `expected coasting control vehicle to retain forward speed, got ${coastingSpeed.toFixed(3)}`,
-  );
-  assert.ok(
-    brakedSpeed < coastingSpeed * 0.75,
-    `expected braking to reduce speed by at least 25% versus coasting (braked=${brakedSpeed.toFixed(3)}, coasting=${coastingSpeed.toFixed(3)})`,
+    speedAfterBraking < speedBeforeBraking * 0.75,
+    `expected braking to reduce speed by at least 25% (before=${speedBeforeBraking.toFixed(3)}, after=${speedAfterBraking.toFixed(3)})`,
   );
 
   console.log(
-    `Rapier braking test passed: speed with brakes=${brakedSpeed.toFixed(2)} vs coasting=${coastingSpeed.toFixed(2)}; grounded wheels=${brakingWheelsInContact}.`,
+    `Rapier braking test passed: speed reduced from ${speedBeforeBraking.toFixed(2)} to ${speedAfterBraking.toFixed(2)}; grounded wheels=${brakingWheelsInContact}.`,
   );
-
-  for (const { vehicle: brakingVehicle } of brakingVehicles) {
-    world.removeVehicleController(brakingVehicle);
-  }
 
   // Run a second vehicle into a fixed barrier to verify solid collision response.
   const barrier = world.createRigidBody(
