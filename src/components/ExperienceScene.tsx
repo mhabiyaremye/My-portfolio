@@ -30,6 +30,7 @@ export default function ExperienceScene() {
   const container = useRef<HTMLDivElement>(null);
   const moodRef = useRef<SceneMood>("hero");
   const pointer = useRef<PointerPosition>({ x: 0, y: 0 });
+  const drivingSessionRef = useRef<Awaited<ReturnType<typeof createDrivingSession>> | null>(null);
   const [mood, setMood] = useState<SceneMood>("hero");
   const [motionAllowed, setMotionAllowed] = useState(true);
 
@@ -113,6 +114,7 @@ export default function ExperienceScene() {
         }
 
         session = createdSession;
+        drivingSessionRef.current = createdSession;
         element.dataset.drivingSession = "ready";
         element.dataset.drivingSessionWheels = String(session.wheelCount);
         element.dataset.drivingSessionGeneration = "1";
@@ -133,6 +135,7 @@ export default function ExperienceScene() {
       observer?.disconnect();
       document.removeEventListener("visibilitychange", updateVisibility);
       session?.dispose();
+      if (drivingSessionRef.current === session) drivingSessionRef.current = null;
       element.dataset.drivingSessionState = "disposed";
     };
   }, [motionAllowed]);
@@ -167,6 +170,7 @@ export default function ExperienceScene() {
       typeof import("three"),
       | "AmbientLight"
       | "BoxGeometry"
+      | "CylinderGeometry"
       | "DirectionalLight"
       | "Group"
       | "MathUtils"
@@ -177,6 +181,7 @@ export default function ExperienceScene() {
       | "WebGLRenderer"
     >;
     let threeModule: ThreeRuntime | undefined;
+    let vehicleModel: import("three").Group | undefined;
 
     const startRendering = () => {
       if (running || cancelled || contextLost || document.hidden || !renderer || !scene || !camera) return;
@@ -194,6 +199,34 @@ export default function ExperienceScene() {
         const target = sceneTargets[moodRef.current];
         const elapsed = time / 1000;
 
+        const drivingSession = drivingSessionRef.current;
+        if (vehicleModel && drivingSession) {
+          const vehicleState = drivingSession.getState();
+          vehicleModel.position.set(
+            vehicleState.position.x,
+            vehicleState.position.y,
+            vehicleState.position.z,
+          );
+          vehicleModel.quaternion.set(
+            vehicleState.rotation.x,
+            vehicleState.rotation.y,
+            vehicleState.rotation.z,
+            vehicleState.rotation.w,
+          );
+          element.dataset.drivingModel = "ready";
+          element.dataset.drivingModelPosition = [
+            vehicleState.position.x,
+            vehicleState.position.y,
+            vehicleState.position.z,
+          ].map((value) => value.toFixed(3)).join(",");
+          element.dataset.drivingModelRotation = [
+            vehicleState.rotation.x,
+            vehicleState.rotation.y,
+            vehicleState.rotation.z,
+            vehicleState.rotation.w,
+          ].map((value) => value.toFixed(3)).join(",");
+        }
+
         if (mark) {
           mark.rotation.x = threeModule.MathUtils.damp(
             mark.rotation.x,
@@ -208,7 +241,7 @@ export default function ExperienceScene() {
             2,
             delta,
           );
-          mark.position.y = Math.sin(elapsed * 0.45) * 0.045;
+          mark.position.y = 1.15 + Math.sin(elapsed * 0.45) * 0.045;
           const scale = threeModule.MathUtils.damp(mark.scale.x, target.scale, 2, delta);
           mark.scale.setScalar(scale);
         }
@@ -228,6 +261,7 @@ export default function ExperienceScene() {
         const [
           ambientLightModule,
           boxGeometryModule,
+          cylinderGeometryModule,
           directionalLightModule,
           groupModule,
           mathUtilsModule,
@@ -239,6 +273,7 @@ export default function ExperienceScene() {
         ] = await Promise.all([
           import("three/src/lights/AmbientLight.js"),
           import("three/src/geometries/BoxGeometry.js"),
+          import("three/src/geometries/CylinderGeometry.js"),
           import("three/src/lights/DirectionalLight.js"),
           import("three/src/objects/Group.js"),
           import("three/src/math/MathUtils.js"),
@@ -252,6 +287,7 @@ export default function ExperienceScene() {
         const THREE: ThreeRuntime = {
           AmbientLight: ambientLightModule.AmbientLight,
           BoxGeometry: boxGeometryModule.BoxGeometry,
+          CylinderGeometry: cylinderGeometryModule.CylinderGeometry,
           DirectionalLight: directionalLightModule.DirectionalLight,
           Group: groupModule.Group,
           MathUtils: mathUtilsModule.MathUtils,
@@ -342,7 +378,73 @@ export default function ExperienceScene() {
         addBar(1.38, 0, 0.16, 1.72, 0, bronze);
         addBar(0.73, 0.12, 0.16, 1.48, -0.72, olive);
         addBar(0.73, 0.12, 0.16, 1.48, 0.72, olive);
+        monogram.position.y = 1.15;
         scene.add(monogram);
+
+        // The render model mirrors the Rapier chassis transform every frame.
+        // Its proportions follow the controller's X-longitudinal, Z-width layout.
+        vehicleModel = new THREE.Group();
+        vehicleModel.name = "physics-vehicle-model";
+        const vehicleBodyMaterial = new THREE.MeshStandardMaterial({
+          color: "#747b52",
+          metalness: 0.42,
+          roughness: 0.38,
+        });
+        const vehicleCabinMaterial = new THREE.MeshStandardMaterial({
+          color: "#a9674b",
+          metalness: 0.3,
+          roughness: 0.42,
+        });
+        const vehicleTyreMaterial = new THREE.MeshStandardMaterial({
+          color: "#252522",
+          roughness: 0.82,
+        });
+        const vehicleGlassMaterial = new THREE.MeshStandardMaterial({
+          color: "#c9d1c5",
+          metalness: 0.18,
+          roughness: 0.2,
+        });
+        const vehicleBody = new THREE.Mesh(
+          new THREE.BoxGeometry(1.12, 0.22, 0.56),
+          vehicleBodyMaterial,
+        );
+        vehicleModel.add(vehicleBody);
+
+        const vehicleCabin = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.28, 0.46),
+          vehicleCabinMaterial,
+        );
+        vehicleCabin.position.set(-0.08, 0.23, 0);
+        vehicleModel.add(vehicleCabin);
+
+        const vehicleWheels = [
+          [0.36, -0.08, 0.31],
+          [0.36, -0.08, -0.31],
+          [-0.36, -0.08, 0.31],
+          [-0.36, -0.08, -0.31],
+        ];
+        for (const [x, y, z] of vehicleWheels) {
+          const tyre = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.13, 0.13, 0.12, 16),
+            vehicleTyreMaterial,
+          );
+          tyre.rotation.x = Math.PI / 2;
+          tyre.position.set(x, y, z);
+          vehicleModel.add(tyre);
+        }
+
+        const headlampGeometry = new THREE.BoxGeometry(0.06, 0.07, 0.16);
+        const headlampMaterial = new THREE.MeshStandardMaterial({
+          color: "#f4dfad",
+          emissive: "#8b7042",
+          emissiveIntensity: 0.35,
+        });
+        for (const z of [-0.16, 0.16]) {
+          const headlamp = new THREE.Mesh(headlampGeometry, headlampMaterial);
+          headlamp.position.set(0.57, -0.015, z);
+          vehicleModel.add(headlamp);
+        }
+        scene.add(vehicleModel);
 
         const resize = () => {
           if (!renderer || !camera) return;
@@ -409,7 +511,11 @@ export default function ExperienceScene() {
         const geometries = new Set<import("three").BufferGeometry>();
         const materials = new Set<import("three").Material>();
         scene.traverse((object) => {
-          if ("geometry" in object && object.geometry instanceof threeModule!.BoxGeometry) {
+          if (
+            "geometry" in object &&
+            (object.geometry instanceof threeModule!.BoxGeometry ||
+              object.geometry instanceof threeModule!.CylinderGeometry)
+          ) {
             geometries.add(object.geometry);
           }
           if ("material" in object) {

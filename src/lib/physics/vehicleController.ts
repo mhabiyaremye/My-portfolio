@@ -73,9 +73,11 @@ export async function createVehicleController(
     },
     getState() {
       const position = chassis.translation();
+      const rotation = chassis.rotation();
       const velocity = chassis.linvel();
       return {
         position: { x: position.x, y: position.y, z: position.z },
+        rotation: { x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w },
         velocity: { x: velocity.x, y: velocity.y, z: velocity.z },
         speed: vehicle.currentVehicleSpeed(),
         groundedWheels: Array.from({ length: vehicle.numWheels() }, (_, index) =>

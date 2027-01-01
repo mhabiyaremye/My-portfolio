@@ -179,6 +179,9 @@ test("driving session persists and pauses safely when the scene is hidden", asyn
   await expect(scene).toHaveAttribute("data-driving-session-state", "running", { timeout: 10_000 });
   await expect(scene).toHaveAttribute("data-driving-session-wheels", "4");
   await expect(scene).toHaveAttribute("data-driving-session-generation", "1");
+  await expect(scene).toHaveAttribute("data-driving-model", "ready", { timeout: 10_000 });
+  await expect(scene).toHaveAttribute("data-driving-model-position", /^-?\\d+\\.\\d{3},-?\\d+\\.\\d{3},-?\\d+\\.\\d{3}$/);
+  await expect(scene).toHaveAttribute("data-driving-model-rotation", /^-?\\d+\\.\\d{3},-?\\d+\\.\\d{3},-?\\d+\\.\\d{3},-?\\d+\\.\\d{3}$/);
 
   await expect.poll(async () => Number(await scene.getAttribute("data-driving-session-steps"))).toBeGreaterThan(2);
 
