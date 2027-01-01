@@ -441,3 +441,26 @@ test("driving experience exposes its bounded physics arena", async ({ page }) =>
   await expect(section).toHaveAttribute("data-boundary-count", "4");
   await expect(section.locator(".driving-arena")).toBeAttached();
 });
+
+
+test("Rapier driving session collides with the bounded arena perimeter", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+  await expect(section).toHaveAttribute("data-boundary-count", "4");
+
+  const stage = page.getByTestId("driving-stage");
+  await stage.focus();
+  await page.keyboard.down("w");
+  await expect.poll(async () => {
+    const position = await section.getAttribute("data-position");
+    return Number(position?.split(",")[0]);
+  }, { timeout: 10_000 }).toBeGreaterThan(5);
+
+  await page.waitForTimeout(2_000);
+  await page.keyboard.up("w");
+  const position = await section.getAttribute("data-position");
+  const x = Number(position?.split(",")[0]);
+  expect(x).toBeLessThan(13.5);
+});

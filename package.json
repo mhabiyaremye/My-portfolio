@@ -14,8 +14,7 @@
     "check": "astro check",
     "test:physics": "node tests/rapier-physics-smoke.mjs",
     "test:e2e": "playwright test",
-    "test:input": "node --test tests/vehicle-input.test.mjs",
-    "test:session": "node --test tests/driving-session.test.mjs"
+    "test:input": "node --test tests/vehicle-input.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
