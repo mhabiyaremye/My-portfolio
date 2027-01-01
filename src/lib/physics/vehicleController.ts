@@ -118,7 +118,10 @@ export async function runBrowserVehicleControllerProbe() {
       runtime.step(1 / 60, vehicle.beforePhysicsStep);
     }
     const braking = vehicle.getState();
-    if (braking.groundedWheels < 2) {\n      throw new Error(`Vehicle lost ground contact while braking: grounded=${braking.groundedWheels}.`);\n    }\n    if (Math.abs(braking.speed) >= Math.abs(driven.speed) * 0.75) {
+    if (braking.groundedWheels < 2) {
+      throw new Error(`Vehicle lost ground contact while braking: grounded=${braking.groundedWheels}.`);
+    }
+    if (Math.abs(braking.speed) >= Math.abs(driven.speed) * 0.75) {
       throw new Error(`Vehicle braking did not reduce speed sufficiently: ${driven.speed.toFixed(2)} -> ${braking.speed.toFixed(2)}.`);
     }
     return { driven, braking, wheelCount: vehicle.controller.numWheels() };
