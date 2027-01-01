@@ -467,3 +467,17 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 @media (max-width: 900px) { .driving-dashboard { grid-template-columns: 1fr; } .driving-telemetry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .driving-status { grid-column: 1 / -1; margin: 0; } }
 @media (max-width: 520px) { .driving-stage { height: 18rem; } .driving-telemetry { gap: .65rem; padding: .85rem; } .telemetry-reading output { font-size: 1.05rem; } .driving-controls { gap: .4rem; } .driving-control { min-height: 4rem; padding: .4rem; font-size: .68rem; } }
 @media (prefers-reduced-motion: reduce) { .driving-control { transition: none; } }
+
+.driving-world { background-size: 48px 48px; }
+.driving-arena {
+  position: absolute;
+  top: 1372px;
+  left: 1276px;
+  width: 448px;
+  height: 256px;
+  border: 7px double rgb(198 204 166 / 74%);
+  outline: 1px solid rgb(198 204 166 / 22%);
+  background: rgb(124 136 105 / 9%);
+  box-shadow: inset 0 0 0 1px rgb(198 204 166 / 18%), 0 0 32px rgb(0 0 0 / 12%);
+  pointer-events: none;
+}

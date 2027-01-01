@@ -82,6 +82,8 @@ jobs:
         run: npm run test:input
       - name: Run Rapier vehicle physics smoke test
         run: npm run test:physics
+      - name: Run bounded driving session test
+        run: npm run test:session
       - name: Run Astro and TypeScript diagnostics
         run: npm run check
       - name: Build production site

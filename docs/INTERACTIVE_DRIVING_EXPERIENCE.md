@@ -7,11 +7,11 @@ Turn the existing vehicle physics prototype into a deliberate, accessible portfo
 ## Architecture decision
 
 - Keep `ExperienceScene` decorative, pointer-transparent, and hidden from assistive technology. It remains responsible for the portfolio lettermark and its lightweight visual treatment.
-- Build the vehicle experience as a separate, explicitly labelled section with its own React island, renderer, camera, and `createDrivingSession()` lifecycle.
+- Build the vehicle experience as a separate, explicitly labelled React island with its own `createDrivingSession()` lifecycle and lightweight top-down DOM/CSS presentation, independent of the decorative Three.js monogram.
 - Keep Rapier authoritative. The Three.js vehicle is a render-only representation of the chassis transform; it must never implement its own movement.
 - Expose one typed control contract shared by keyboard, pointer/touch controls, the driving session, and tests.
 - Scope keyboard handling to a focusable driving surface. Never capture arrow keys or WASD globally while a visitor is navigating or typing elsewhere on the portfolio.
-- Use press-and-hold touch/pointer controls with pointer capture and guaranteed neutralisation on pointer-up, pointer-cancel, lost capture, window blur, visibility loss, and component teardown.
+- Use press-and-hold touch/pointer controls with window-level pointer-up/pointer-cancel handling and guaranteed neutralisation on window blur, visibility loss, and component teardown.
 - Pause the physics session when the demo is outside the viewport or the document is hidden. Resume the same session without resetting the vehicle.
 - Keep controls usable without WebGL where practical; announce status and instructions through semantic HTML rather than relying on canvas content.
 
@@ -19,8 +19,8 @@ Turn the existing vehicle physics prototype into a deliberate, accessible portfo
 
 1. **Input and session contract:** typed throttle, brake, and steering state; safe neutral defaults; deterministic reset on all interruption paths.
 2. **Accessible controls:** focus-scoped keyboard controls plus large touch-friendly press-and-hold buttons; visible instructions and speed/status text.
-3. **Camera and vehicle presentation:** follow the chassis with a stable camera, keep the vehicle in frame, and avoid coupling camera movement to the decorative monogram.
-4. **Small test environment:** bounded drivable ground, visible barriers, and collision response with no possibility of silently driving out of the demo.
+3. **Vehicle presentation:** follow the Rapier chassis with a stable top-down DOM/CSS camera, keep the vehicle in frame, and avoid coupling camera movement to the decorative monogram. (Initial follow view is implemented.)
+4. **Small test environment:** bounded drivable ground, visible perimeter, and collision response using fixed Rapier colliders. (Initial 28 m × 16 m arena is implemented.)
 5. **Verification:** unit-level input mapping tests, Rapier acceleration/steering/braking/collision probes, Playwright keyboard and touch interaction tests, pause/resume and teardown tests, and desktop/mobile visual review.
 
 ## Acceptance criteria

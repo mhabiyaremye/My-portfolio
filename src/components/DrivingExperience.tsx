@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, 
 import { createDrivingSession } from "../lib/physics/drivingSession";
 import { getCombinedVehicleControls, isVehicleControlKey, NEUTRAL_VEHICLE_CONTROLS, type VehicleButtonControl } from "../lib/physics/vehicleInput";
 
-const WORLD_SCALE = 34;
+const WORLD_SCALE = 16;
 
 export default function DrivingExperience() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -113,6 +113,7 @@ export default function DrivingExperience() {
       sessionRef.current = created;
       section.dataset.sessionState = "ready";
       section.dataset.wheelCount = String(created.wheelCount);
+      section.dataset.boundaryCount = String(created.boundaryCount);
       setStatus("Ready. Focus the driving area, then use W/A/S/D or the arrow keys.");
       updateVisibility();
     }).catch((error: unknown) => {
@@ -198,6 +199,7 @@ export default function DrivingExperience() {
             <div className="driving-stage" tabIndex={0} aria-label="Driving area. Use W or Arrow Up to accelerate, S or Arrow Down to brake, and A or D or the left and right arrow keys to steer." aria-describedby="driving-instructions" onKeyDown={keyDown} onKeyUp={keyUp} onBlur={stageBlur} data-testid="driving-stage">
               <div className="driving-world" ref={worldRef} aria-hidden="true">
                 <div className="driving-world-grid" />
+                <div className="driving-arena" />
                 <div className="driving-world-axis driving-world-axis--x" />
                 <div className="driving-world-axis driving-world-axis--z" />
                 <div className="driving-vehicle" ref={vehicleRef}>

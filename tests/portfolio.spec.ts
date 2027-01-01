@@ -431,3 +431,13 @@ test("driving simulation pauses and neutralizes when the document is hidden", as
   });
   await expect(section).toHaveAttribute("data-session-state", "running");
 });
+
+
+test("driving experience exposes its bounded physics arena", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+  await expect(section).toHaveAttribute("data-boundary-count", "4");
+  await expect(section.locator(".driving-arena")).toBeAttached();
+});
