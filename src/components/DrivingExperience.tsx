@@ -83,6 +83,15 @@ export default function DrivingExperience() {
     };
     const handleWindowBlur = () => releaseInputs();
     const handleVisibility = () => document.hidden ? stop() : updateVisibility();
+    const handleGlobalPointerEnd = (event: PointerEvent) => {
+      const control = pointersRef.current.get(event.pointerId);
+      if (!control) return;
+      pointersRef.current.delete(event.pointerId);
+      if (![...pointersRef.current.values()].includes(control)) buttonsRef.current.delete(control);
+      applyControls();
+      section.dataset.inputState =
+        keysRef.current.size || buttonsRef.current.size ? "active" : "neutral";
+    };
 
     section.dataset.sessionState = "initializing";
     section.dataset.inputState = "neutral";
@@ -94,6 +103,8 @@ export default function DrivingExperience() {
     }, { threshold: 0.01 });
     observer.observe(section);
     window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("pointerup", handleGlobalPointerEnd);
+    window.addEventListener("pointercancel", handleGlobalPointerEnd);
     document.addEventListener("visibilitychange", handleVisibility);
 
     void createDrivingSession().then((created) => {
@@ -115,6 +126,8 @@ export default function DrivingExperience() {
       stop(false);
       observer?.disconnect();
       window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("pointerup", handleGlobalPointerEnd);
+      window.removeEventListener("pointercancel", handleGlobalPointerEnd);
       document.removeEventListener("visibilitychange", handleVisibility);
       session?.dispose();
       if (sessionRef.current === session) sessionRef.current = null;
@@ -150,11 +163,8 @@ export default function DrivingExperience() {
     event.preventDefault();
     pointersRef.current.set(event.pointerId, control);
     updateButton(control, true);
-    try { event.currentTarget.setPointerCapture(event.pointerId); }
-    catch {
-      pointersRef.current.delete(event.pointerId);
-      updateButton(control, [...pointersRef.current.values()].includes(control));
-    }
+    // A window-level pointerup/pointercancel listener releases the press even
+    // if the pointer leaves the button; this avoids capture edge cases on touch.
   };
   const pointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const control = pointersRef.current.get(event.pointerId);
@@ -221,7 +231,7 @@ export default function DrivingExperience() {
           ] as const).map(([control, label, glyph]) => (
             <button key={control} className={`driving-control driving-control--${control}`} type="button" aria-label={label}
               onPointerDown={(event) => pointerDown(event, control)} onPointerUp={pointerUp}
-              onPointerCancel={pointerUp} onLostPointerCapture={pointerUp}
+              onPointerCancel={pointerUp}
               onKeyDown={(event) => controlKeyDown(event, control)} onKeyUp={(event) => controlKeyUp(event, control)}
               onBlur={() => controlBlur(control)}>
               <span aria-hidden="true">{glyph}</span>
