@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
-    "@dimforge/rapier3d": "0.21.0",
+    "@dimforge/rapier3d-compat": "0.21.0",
     "astro": "^7.5.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
