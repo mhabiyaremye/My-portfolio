@@ -383,13 +383,14 @@ test("driving keyboard controls are scoped, responsive, and neutralize on releas
   await expect(section).toHaveAttribute("data-input-state", "neutral");
 });
 
-test("driving touch controls use press-and-hold and release safely", async ({ page }) => {
+test("driving pointer controls use press-and-hold and release safely", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#driving-experience");
   await section.scrollIntoViewIfNeeded();
   await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
 
   const accelerate = page.getByRole("button", { name: "Accelerate" });
+  await accelerate.scrollIntoViewIfNeeded();
   const bounds = await accelerate.boundingBox();
   expect(bounds).not.toBeNull();
   await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
