@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import * as RAPIER from "@dimforge/rapier3d";
+import RAPIER from "@dimforge/rapier3d-compat";
 
 await RAPIER.init();
 
