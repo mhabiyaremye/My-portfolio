@@ -312,6 +312,9 @@ test("portfolio journey markers link to every main content section", async ({ pa
   await expect(page.locator("#driving-experience")).toHaveCount(0);
   await expect(page.locator(".driving-section")).toHaveCount(0);
   await expect(page.locator(".journey-car svg")).toBeAttached();
+  const signposts = journey.locator(".journey-obstacle svg");
+  await expect(signposts).toHaveCount(6);
+  await expect(journey.locator(".journey-obstacle")).toHaveCount(6);
 });
 
 test("journey links navigate to content and the scroll indicator advances", async ({ page }) => {

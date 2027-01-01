@@ -1,12 +1,36 @@
 import { useEffect, useRef, useState } from "react";
 
 const stops = [
-  { id: "about", label: "About" },
-  { id: "capabilities", label: "What I do" },
-  { id: "work", label: "Selected work" },
-  { id: "experience", label: "Experience" },
-  { id: "credentials", label: "Credentials" },
-  { id: "contact", label: "Contact" },
+  {
+    id: "about",
+    label: "About",
+    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c.5-3.5 2.8-5.4 6.5-5.4s6 1.9 6.5 5.4" /></svg>,
+  },
+  {
+    id: "capabilities",
+    label: "What I do",
+    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.2 2.8-8 10h6l-.5 8.4 8.1-11h-6.1l.5-7.4Z" /></svg>,
+  },
+  {
+    id: "work",
+    label: "Selected work",
+    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2H21v9.8H3z" /><path d="M3 7.5V5h7l2 2.5" /></svg>,
+  },
+  {
+    id: "experience",
+    label: "Experience",
+    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1.5" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></svg>,
+  },
+  {
+    id: "credentials",
+    label: "Credentials",
+    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5" /><path d="m8.5 14-1 7 4.5-2.7 4.5 2.7-1-7" /></svg>,
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="m4 7 8 6 8-6" /></svg>,
+  },
 ] as const;
 
 export default function PortfolioJourney() {
@@ -61,14 +85,14 @@ export default function PortfolioJourney() {
         </span>
       </div>
       <ol className="journey-stops">
-        {stops.map((stop, index) => (
+        {stops.map((stop) => (
           <li className="journey-stop" key={stop.id}>
             <a
               href={"#" + stop.id}
               aria-label={"Go to " + stop.label}
               aria-current={activeStop === stop.id ? "location" : undefined}
             >
-              <span className="journey-obstacle" aria-hidden="true">{index + 1}</span>
+              <span className="journey-obstacle" aria-hidden="true">{stop.icon}</span>
               <span className="journey-stop-label">{stop.label}</span>
             </a>
           </li>

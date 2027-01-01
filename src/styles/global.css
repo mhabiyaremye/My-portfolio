@@ -419,7 +419,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 
 
 
-/* A visible illustrated route: signpost links sit on the road and the car tracks page progress. */
+/* A visible illustrated route: section-specific signposts sit on the road and the car tracks page progress. */
 .portfolio-journey {
   position: fixed;
   z-index: 10;
@@ -500,17 +500,25 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
   position: relative;
   z-index: 1;
   display: grid;
-  width: 1.9rem;
-  height: 1.9rem;
-  flex: 0 0 1.9rem;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
   place-items: center;
   border: 1px solid rgb(94 103 65 / 60%);
-  border-radius: .35rem;
-  color: var(--ink);
+  border-radius: .45rem;
+  color: var(--olive);
   background: var(--paper);
   box-shadow: 0 2px 5px rgb(36 37 31 / 10%);
-  font-size: .68rem;
-  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.journey-obstacle svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .journey-stop-label { max-width: 5rem; }
 .journey-stop a:hover .journey-obstacle,
@@ -519,7 +527,8 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
   border-color: var(--olive);
   color: white;
   background: var(--olive);
-  transform: scale(1.08);
+  box-shadow: 0 3px 10px rgb(36 37 31 / 18%);
+  transform: translateX(2px) scale(1.06);
 }
 .journey-stop a[aria-current="location"] { color: var(--ink); font-weight: 700; }
 @media (max-width: 1200px) {
@@ -566,7 +575,11 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
     text-align: center;
   }
   .journey-obstacle { width: 1.8rem; height: 1.8rem; flex-basis: 1.8rem; }
+  .journey-obstacle svg { width: 1rem; height: 1rem; }
   .journey-stop-label { max-width: 100%; }
+  .journey-stop a:hover .journey-obstacle,
+  .journey-stop a:focus-visible .journey-obstacle,
+  .journey-stop a[aria-current="location"] .journey-obstacle { transform: translateY(-1px) scale(1.06); }
   .hero { padding-top: 12rem; }
 }
 @media (max-width: 900px) and (min-width: 681px) {
@@ -583,7 +596,9 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
   }
   .journey-road { top: 1.05rem; right: 8%; left: 8%; }
   .journey-stop a { gap: .2rem; font-size: .46rem; }
-  .journey-obstacle { width: 1.5rem; height: 1.5rem; flex-basis: 1.5rem; font-size: .58rem; }
+  .journey-obstacle { width: 1.5rem; height: 1.5rem; flex-basis: 1.5rem; }
+  .journey-obstacle svg { width: .85rem; height: .85rem; }
+  .journey-stop-label { font-size: .44rem; }
   .journey-car { width: 1.8rem; }
   .hero { padding-top: 9.45rem; }
 }
