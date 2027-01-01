@@ -432,6 +432,30 @@ test("driving simulation pauses and neutralizes when the document is hidden", as
 });
 
 
+test("driving simulation pauses offscreen and resumes the same session", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#driving-experience");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running", { timeout: 20_000 });
+
+  const stage = page.getByTestId("driving-stage");
+  await stage.focus();
+  await page.keyboard.down("w");
+  await expect(section).toHaveAttribute("data-input-state", "active");
+
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "paused");
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+  const pausedPosition = await section.getAttribute("data-position");
+  expect(pausedPosition).not.toBeNull();
+  await page.waitForTimeout(200);
+  await expect(section).toHaveAttribute("data-position", pausedPosition!);
+
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute("data-session-state", "running");
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
+});
+
 test("driving experience exposes its bounded physics arena", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#driving-experience");
