@@ -63,9 +63,13 @@ export default function PortfolioJourney() {
       <ol className="journey-stops">
         {stops.map((stop, index) => (
           <li className="journey-stop" key={stop.id}>
-            <a href={"#" + stop.id} aria-current={activeStop === stop.id ? "location" : undefined}>
+            <a
+              href={"#" + stop.id}
+              aria-label={"Go to " + stop.label}
+              aria-current={activeStop === stop.id ? "location" : undefined}
+            >
               <span className="journey-obstacle" aria-hidden="true">{index + 1}</span>
-              <span>{stop.label}</span>
+              <span className="journey-stop-label">{stop.label}</span>
             </a>
           </li>
         ))}
