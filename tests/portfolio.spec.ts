@@ -352,6 +352,14 @@ test("contact form has required fields and Netlify Forms delivery markup", async
   await expect(form.getByRole("button", { name: /Send message/ })).toBeVisible();
 });
 
+test("contact success page is excluded from search indexing", async ({ page }) => {
+  await page.goto("/contact-success/");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, nofollow",
+  );
+});
+
 test("contact success page is available as the form destination", async ({ page }) => {
   await page.goto("/contact-success/");
   await expect(page.getByRole("heading", { name: /Your message is on its way/i })).toBeVisible();
