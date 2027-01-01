@@ -463,4 +463,13 @@ test("Rapier driving session collides with the bounded arena perimeter", async (
   const position = await section.getAttribute("data-position");
   const distanceFromStart = Math.abs(Number(position?.split(",")[0]));
   expect(distanceFromStart).toBeLessThan(13.5);
+
+  await page.getByRole("button", { name: "Reset vehicle" }).click();
+  await expect.poll(async () => {
+    const resetPosition = await section.getAttribute("data-position");
+    const [x, z] = (resetPosition ?? "0,0").split(",").map(Number);
+    return Math.hypot(x ?? 0, z ?? 0);
+  }).toBeLessThan(0.5);
+  await expect.poll(async () => Number(await section.getAttribute("data-speed"))).toBeLessThan(0.5);
+  await expect(section).toHaveAttribute("data-input-state", "neutral");
 });

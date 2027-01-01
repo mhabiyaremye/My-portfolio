@@ -85,6 +85,14 @@ export async function createVehicleController(
         ).filter(Boolean).length,
       };
     },
+    reset() {
+      if (disposed) throw new Error("Cannot reset a disposed vehicle.");
+      controls = { throttle: 0, brake: 0, steering: 0 };
+      chassis.setTranslation({ x: 0, y: 0.32, z: 0 }, true);
+      chassis.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+      chassis.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      chassis.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

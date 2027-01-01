@@ -48,6 +48,10 @@ export async function createDrivingSession() {
         if (disposed) throw new Error("Cannot read a disposed driving session.");
         return vehicle.getState();
       },
+      reset() {
+        if (disposed) throw new Error("Cannot reset a disposed driving session.");
+        vehicle.reset();
+      },
       pause() {
         if (disposed || paused) return;
         paused = true;

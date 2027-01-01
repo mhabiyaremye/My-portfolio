@@ -61,7 +61,7 @@ export default function DrivingExperience() {
       if (vehicleRef.current) {
         const { x, y, z, w } = state.rotation;
         const yaw = Math.atan2(2 * (w * y + x * z), 1 - 2 * (y * y + z * z));
-        vehicleRef.current.style.transform = `translate(-50%, -50%) rotate(${-yaw}rad)`;
+        vehicleRef.current.style.transform = `translate(-50%, -50%) rotate(${-yaw + Math.PI}rad)`;
       }
       if (speedRef.current) speedRef.current.value = `${Math.abs(state.speed).toFixed(1)} m/s`;
       section.dataset.speed = Math.abs(state.speed).toFixed(2);
@@ -186,6 +186,18 @@ export default function DrivingExperience() {
   const controlBlur = (control: VehicleButtonControl) => {
     updateButton(control, [...pointersRef.current.values()].includes(control));
   };
+  const resetVehicle = () => {
+    const session = sessionRef.current;
+    if (!session) return;
+    keysRef.current.clear();
+    buttonsRef.current.clear();
+    pointersRef.current.clear();
+    session.reset();
+    session.setControls(NEUTRAL_VEHICLE_CONTROLS);
+    syncInput();
+    if (speedRef.current) speedRef.current.value = "0.0 m/s";
+    setStatus("Vehicle reset to the centre of the arena.");
+  };
 
   return (
     <section ref={sectionRef} className="content-section section-shell driving-section" id="driving-experience" aria-labelledby="driving-title" data-driving-experience data-session-state="loading">
@@ -240,6 +252,7 @@ export default function DrivingExperience() {
             </button>
           ))}
         </div>
+        <button className="driving-reset" type="button" onClick={resetVehicle}>Reset vehicle <span aria-hidden="true">↺</span></button>
       </div>
     </section>
   );
