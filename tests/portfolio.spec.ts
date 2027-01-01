@@ -330,8 +330,7 @@ test("shows social profile icons only in the contact section", async ({ page }) 
   const contact = page.locator("#contact");
   await expect(contact.getByRole("link", { name: "GitHub profile" })).toHaveAttribute("href", "https://github.com/mhabiyaremye");
   await expect(contact.getByRole("link", { name: "LinkedIn profile" })).toHaveAttribute("href", "https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/");
-  await expect(contact.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/250780602555");
-  await expect(contact.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("target", "_blank");
+  await expect(contact.getByRole("link", { name: "WhatsApp" })).toHaveCount(0);
   await expect(contact.getByRole("link", { name: "Send email" })).toHaveAttribute("href", "mailto:mhabiyaremye22@gmail.com");
   await expect(page.locator(".site-footer a")).toHaveCount(0);
   await expect(page.locator(".site-footer")).toContainText("©");
