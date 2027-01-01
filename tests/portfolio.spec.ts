@@ -174,7 +174,13 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
 test("browser vehicle controller drives with four wheels and brakes", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".experience-scene");
-  await expect(scene).toHaveAttribute("data-vehicle-probe", "passed", { timeout: 20_000 });
+  await expect.poll(async () => {
+    const status = await scene.getAttribute("data-vehicle-probe");
+    if (status === "error") {
+      throw new Error(`Vehicle probe failed: ${await scene.getAttribute("data-vehicle-error")}`);
+    }
+    return status;
+  }, { timeout: 20_000 }).toBe("passed");
   await expect(scene).toHaveAttribute("data-vehicle-wheels", "4");
   const distance = Number(await scene.getAttribute("data-vehicle-driven-distance"));
   const speedAfterBraking = Number(await scene.getAttribute("data-vehicle-speed-after-braking"));

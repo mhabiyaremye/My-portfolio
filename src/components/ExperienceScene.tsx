@@ -85,7 +85,7 @@ export default function ExperienceScene() {
       } catch (error) {
         if (cancelled) return;
         element.dataset.vehicleProbe = "error";
-        element.dataset.vehicleError = error instanceof Error ? error.name : "UnknownError";
+        element.dataset.vehicleError = error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240);
       }
     };
     void verifyVehicle();
