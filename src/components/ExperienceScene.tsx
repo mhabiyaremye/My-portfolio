@@ -399,11 +399,6 @@ export default function ExperienceScene() {
           color: "#252522",
           roughness: 0.82,
         });
-        const vehicleGlassMaterial = new THREE.MeshStandardMaterial({
-          color: "#c9d1c5",
-          metalness: 0.18,
-          roughness: 0.2,
-        });
         const vehicleBody = new THREE.Mesh(
           new THREE.BoxGeometry(1.12, 0.22, 0.56),
           vehicleBodyMaterial,
@@ -417,7 +412,7 @@ export default function ExperienceScene() {
         vehicleCabin.position.set(-0.08, 0.23, 0);
         vehicleModel.add(vehicleCabin);
 
-        const vehicleWheels = [
+        const vehicleWheels: Array<[number, number, number]> = [
           [0.36, -0.08, 0.31],
           [0.36, -0.08, -0.31],
           [-0.36, -0.08, 0.31],
