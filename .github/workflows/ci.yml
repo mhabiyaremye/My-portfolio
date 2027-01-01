@@ -78,6 +78,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Run vehicle input contract tests
+        run: npm run test:input
       - name: Run Rapier vehicle physics smoke test
         run: npm run test:physics
       - name: Run Astro and TypeScript diagnostics
@@ -86,7 +88,7 @@ jobs:
         run: npm run build
       - name: Report generated JavaScript chunk sizes
         run: |
-          find dist/_astro -type f -name '*.js' -printf '%s %p\n' | sort -nr | awk '{ printf "%7.1f KiB %s\n", $1 / 1024, $2 }'
+          find dist/_astro -type f -name '*.js' -printf '%s %p\\n' | sort -nr | awk '{ printf "%7.1f KiB %s\\n", $1 / 1024, $2 }'
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run browser-level regression tests
