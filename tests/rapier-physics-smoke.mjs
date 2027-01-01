@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import * as RAPIER from "@dimforge/rapier3d";
+
+await RAPIER.init();
+
+const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+world.timestep = 1 / 60;
+
+try {
+  const ground = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+  world.createCollider(RAPIER.ColliderDesc.cuboid(50, 0.1, 50), ground);
+
+  const halfWidth = 0.3;
+  const halfHeight = 0.15;
+  const chassis = world.createRigidBody(
+    RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(0, 0.32, 0)
+      .setLinearDamping(0.15)
+      .setAngularDamping(1),
+  );
+  world.createCollider(
+    RAPIER.ColliderDesc.cuboid(halfWidth * 2, halfHeight, halfWidth)
+      .setDensity(100),
+    chassis,
+  );
+
+  const vehicle = world.createVehicleController(chassis);
+  const wheelPositions = [
+    { x: halfWidth * 1.5, y: -halfHeight, z: halfWidth },
+    { x: halfWidth * 1.5, y: -halfHeight, z: -halfWidth },
+    { x: -halfWidth * 1.5, y: -halfHeight, z: halfWidth },
+    { x: -halfWidth * 1.5, y: -halfHeight, z: -halfWidth },
+  ];
+
+  for (const position of wheelPositions) {
+    vehicle.addWheel(
+      position,
+      { x: 0, y: -1, z: 0 },
+      { x: 0, y: 0, z: 1 },
+      halfHeight,
+      halfHeight / 4,
+    );
+  }
+
+  assert.equal(vehicle.numWheels(), 4, "the vehicle should have four configured wheels");
+
+  for (let wheel = 0; wheel < vehicle.numWheels(); wheel += 1) {
+    vehicle.setWheelSuspensionStiffness(wheel, 100);
+    vehicle.setWheelSuspensionCompression(wheel, 10);
+    vehicle.setWheelSuspensionRelaxation(wheel, 10);
+    vehicle.setWheelFrictionSlip(wheel, 4);
+  }
+
+  for (let frame = 0; frame < 240; frame += 1) {
+    for (let wheel = 0; wheel < vehicle.numWheels(); wheel += 1) {
+      vehicle.setWheelEngineForce(wheel, 45);
+      vehicle.setWheelBrake(wheel, 0);
+    }
+
+    vehicle.setWheelSteering(0, 0.12);
+    vehicle.setWheelSteering(1, 0.12);
+    vehicle.updateVehicle(world.timestep, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
+    world.step();
+  }
+
+  const position = chassis.translation();
+  const speed = vehicle.currentVehicleSpeed();
+  const wheelsInContact = Array.from(
+    { length: vehicle.numWheels() },
+    (_, index) => vehicle.wheelIsInContact(index),
+  ).filter(Boolean).length;
+
+  assert.ok(position.x > 0.5, `expected forward movement, got x=${position.x.toFixed(3)}`);
+  assert.ok(speed > 0.1, `expected non-zero vehicle speed, got ${speed.toFixed(3)}`);
+  assert.ok(wheelsInContact >= 2, `expected at least two wheels on the ground, got ${wheelsInContact}`);
+
+  console.log(
+    `Rapier smoke test passed: ${vehicle.numWheels()} wheels, ${wheelsInContact} grounded, x=${position.x.toFixed(2)}, speed=${speed.toFixed(2)}.`,
+  );
+
+  world.removeVehicleController(vehicle);
+} finally {
+  world.free();
+}
