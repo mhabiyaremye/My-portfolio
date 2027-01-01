@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { runBrowserPhysicsRuntimeProbe } from "../lib/physics/createPhysicsWorld";
-import { runBrowserVehicleControllerProbe } from "../lib/physics/vehicleController";
+import { createDrivingSession } from "../lib/physics/drivingSession";
 
 type SceneMood = "hero" | "about" | "capabilities" | "work" | "experience" | "contact";
 type PointerPosition = { x: number; y: number };
@@ -47,50 +46,94 @@ export default function ExperienceScene() {
     if (!element || !motionAllowed) return;
 
     let cancelled = false;
-    element.dataset.physicsState = "loading";
+    let visible = false;
+    let running = false;
+    let animationFrame = 0;
+    let previousTime = 0;
+    let renderedFrames = 0;
+    let session: Awaited<ReturnType<typeof createDrivingSession>> | undefined;
+    let observer: IntersectionObserver | undefined;
+    const frameInterval = 1000 / 60;
 
-    const initializePhysics = async () => {
+    const stopSessionLoop = () => {
+      running = false;
+      cancelAnimationFrame(animationFrame);
+      session?.pause();
+      if (session) element.dataset.drivingSessionState = "paused";
+    };
+
+    const startSessionLoop = () => {
+      if (running || cancelled || document.hidden || !visible || !session) return;
+      session.resume();
+      running = true;
+      previousTime = 0;
+      element.dataset.drivingSessionState = "running";
+
+      const tick = (time: number) => {
+        if (!running || cancelled || !session) return;
+        animationFrame = requestAnimationFrame(tick);
+        if (time - previousTime < frameInterval) return;
+
+        const delta = previousTime === 0 ? 0 : Math.min((time - previousTime) / 1000, 0.05);
+        previousTime = time;
+        session.step(delta);
+        renderedFrames += 1;
+        element.dataset.drivingSessionSteps = String(renderedFrames);
+
+        const state = session.getState();
+        element.dataset.drivingSessionSpeed = Math.abs(state.speed).toFixed(2);
+      };
+
+      animationFrame = requestAnimationFrame(tick);
+    };
+
+    const updateVisibility = () => {
+      if (document.hidden || !visible) stopSessionLoop();
+      else startSessionLoop();
+    };
+
+    element.dataset.drivingSession = "loading";
+    element.dataset.drivingSessionState = "initializing";
+
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        visible = entry.isIntersecting;
+        updateVisibility();
+      }
+    });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", updateVisibility);
+
+    const initialize = async () => {
       try {
-        const bodyHeight = await runBrowserPhysicsRuntimeProbe();
-        if (cancelled) return;
-        element.dataset.physicsBodyHeight = bodyHeight.toFixed(3);
-        element.dataset.physicsProbe = "passed";
-        element.dataset.physicsState = "ready";
+        const createdSession = await createDrivingSession();
+        if (cancelled) {
+          createdSession.dispose();
+          return;
+        }
+
+        session = createdSession;
+        element.dataset.drivingSession = "ready";
+        element.dataset.drivingSessionWheels = String(session.wheelCount);
+        element.dataset.drivingSessionGeneration = "1";
+        updateVisibility();
       } catch (error) {
         if (cancelled) return;
-        element.dataset.physicsState = "error";
-        element.dataset.physicsError = error instanceof Error ? error.name : "UnknownError";
+        element.dataset.drivingSession = "error";
+        element.dataset.drivingSessionError =
+          error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240);
       }
     };
 
-    void initializePhysics();
+    void initialize();
 
     return () => {
       cancelled = true;
-    };
-  }, [motionAllowed]);
-
-  useEffect(() => {
-    const element = container.current;
-    if (!element || !motionAllowed) return;
-    let cancelled = false;
-    const verifyVehicle = async () => {
-      try {
-        const result = await runBrowserVehicleControllerProbe();
-        if (cancelled) return;
-        element.dataset.vehicleProbe = "passed";
-        element.dataset.vehicleWheels = String(result.wheelCount);
-        element.dataset.vehicleDrivenDistance = Math.hypot(result.driven.position.x, result.driven.position.z).toFixed(2);
-        element.dataset.vehicleSpeedAfterBraking = Math.abs(result.braking.speed).toFixed(2);
-      } catch (error) {
-        if (cancelled) return;
-        element.dataset.vehicleProbe = "error";
-        element.dataset.vehicleError = error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240);
-      }
-    };
-    void verifyVehicle();
-    return () => {
-      cancelled = true;
+      stopSessionLoop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", updateVisibility);
+      session?.dispose();
+      element.dataset.drivingSessionState = "disposed";
     };
   }, [motionAllowed]);
 

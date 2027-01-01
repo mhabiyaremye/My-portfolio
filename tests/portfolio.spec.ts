@@ -171,33 +171,33 @@ test("mobile layout does not overflow horizontally", async ({ page }) => {
   expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(390);
 });
 
-test("browser vehicle controller drives with four wheels and brakes", async ({ page }) => {
-  await page.goto("/");
-  const scene = page.locator(".experience-scene");
-  await expect.poll(async () => {
-    const status = await scene.getAttribute("data-vehicle-probe");
-    if (status === "error") {
-      throw new Error(`Vehicle probe failed: ${await scene.getAttribute("data-vehicle-error")}`);
-    }
-    return status;
-  }, { timeout: 20_000 }).toBe("passed");
-  await expect(scene).toHaveAttribute("data-vehicle-wheels", "4");
-  const distance = Number(await scene.getAttribute("data-vehicle-driven-distance"));
-  const speedAfterBraking = Number(await scene.getAttribute("data-vehicle-speed-after-braking"));
-  expect(distance).toBeGreaterThan(0.5);
-  expect(Number.isFinite(speedAfterBraking)).toBe(true);
-});
-
-test("browser physics runtime uses fixed steps and disposes safely", async ({ page }) => {
+test("driving session persists and pauses safely when the scene is hidden", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".experience-scene");
 
-  await expect(scene).toHaveAttribute("data-physics-state", "ready", { timeout: 15_000 });
-  await expect(scene).toHaveAttribute("data-physics-probe", "passed");
+  await expect(scene).toHaveAttribute("data-driving-session", "ready", { timeout: 20_000 });
+  await expect(scene).toHaveAttribute("data-driving-session-state", "running", { timeout: 10_000 });
+  await expect(scene).toHaveAttribute("data-driving-session-wheels", "4");
+  await expect(scene).toHaveAttribute("data-driving-session-generation", "1");
 
-  const bodyHeight = Number(await scene.getAttribute("data-physics-body-height"));
-  expect(bodyHeight).toBeGreaterThanOrEqual(0.15);
-  expect(bodyHeight).toBeLessThanOrEqual(0.5);
+  await expect.poll(async () => Number(await scene.getAttribute("data-driving-session-steps"))).toBeGreaterThan(2);
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(scene).toHaveAttribute("data-driving-session-state", "paused");
+  const pausedSteps = Number(await scene.getAttribute("data-driving-session-steps"));
+  await page.waitForTimeout(120);
+  expect(Number(await scene.getAttribute("data-driving-session-steps"))).toBe(pausedSteps);
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(scene).toHaveAttribute("data-driving-session-state", "running");
+  await expect.poll(async () => Number(await scene.getAttribute("data-driving-session-steps"))).toBeGreaterThan(pausedSteps);
+  await expect(scene).toHaveAttribute("data-driving-session-generation", "1");
 });
 
 test("keeps page content available while the deferred 3D scene loads", async ({ page }) => {
