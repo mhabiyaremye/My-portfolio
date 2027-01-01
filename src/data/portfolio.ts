@@ -89,7 +89,7 @@ export const experience = [
   {
     organisation: "Nexbridge",
     role: "IT Support Technician",
-    period: "November 2026 — Present",
+    period: "11 November 2026 — Present",
     description:
       "Supporting end users and workplace technology through device setup, troubleshooting, account assistance, connectivity support, and day-to-day IT operations.",
   },
@@ -98,6 +98,7 @@ export const experience = [
 export const education = {
   qualification: "Bachelor’s Degree in Information Technology",
   institution: "University of Kigali",
+  cgpa: "3.6",
 };
 
 export const certifications = [
