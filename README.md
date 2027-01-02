@@ -43,7 +43,7 @@ npx playwright install chromium
 5. Review the diff and CI results before any merge.
 6. Use squash merge only after explicit approval.
 
-Do not create parallel rebuild branches. The `main` branch remains the source of truth. Production deployment is not authorized until hosting and deploy settings are reviewed separately and explicit approval is given.
+Do not create parallel rebuild branches. The `main` branch remains the source of truth. Production deployment is not authorized until explicit approval is given.
 
 ## Experience principles
 - Normal browser scrolling remains in control; there is no scroll hijacking.
@@ -61,16 +61,17 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - Reduced-motion preferences disable smooth scrolling, transitions, and section-reveal animation without hiding content.
 - Automated contrast checks cover the muted and accent text tokens on the light surfaces.
 - GitHub Actions runs Astro diagnostics, a production build, generated JavaScript size reporting, and Playwright against the production build. The latest PR and push runs passed **33/33 browser tests**; Astro diagnostics and the production build also passed.
-- Desktop and mobile full-page screenshots are generated in CI. Real-device testing and manual screen-reader testing remain separate release tasks.
+- Desktop and mobile full-page screenshots are generated in CI.
+- Manual checks confirmed keyboard navigation and visible focus, VoiceOver navigation, and the portfolio layout on physical iPhone and desktop/laptop browsers (2 January 2027). These are owner-reported checks, distinct from automated CI evidence.
 
 ## Release checklist
-- [x] Confirm the portfolio's Netlify site detects the `contact` form and has honeypot spam protection enabled.
-- [x] Confirm an email notification is configured for new form submissions.
-- [x] Submit a real test enquiry through the Netlify deploy preview and confirm the success page and notification email (confirmed by the site owner on 2 January 2027).
-- [ ] Review the connected Netlify repository, production branch, production domain, TLS and deploy permissions without triggering a deploy.
-- [ ] Review the deployed site on physical mobile and desktop browsers, including keyboard and screen-reader operation.
-- [ ] Complete the final PR diff and visual review.
-- [ ] Obtain explicit approval before squash-merging the draft PR or authorising production deployment.
+- [x] Confirm Netlify detects the `contact` form, honeypot protection is enabled, and notification email is configured.
+- [x] Submit a real test enquiry through the Netlify deploy preview; confirm success-page redirect and notification email (2 January 2027).
+- [x] Verify the linked GitHub repository, production branch (`main`), branch deploys disabled, PR deploy previews enabled, primary Netlify domain, and HTTPS/certificate status in the dashboard (2 January 2027; owner-confirmed).
+- [x] Review the deploy-preview experience on physical iPhone and desktop/laptop browsers.
+- [x] Complete keyboard-only navigation and VoiceOver checks.
+- [ ] Complete final PR diff review and resolve any remaining release-gate issues.
+- [ ] Obtain explicit approval before marking the PR ready, squash-merging, or authorising production deployment.
 
 ## Project status
-The semantic portfolio sections, full-name identity system, scroll-linked journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms markup, canonical/social metadata, responsive layouts, keyboard navigation, and CI regression coverage are implemented on the rebuild branch. Netlify form detection, honeypot protection, notification configuration, and a deploy-preview test submission have been verified; the site owner confirmed receipt of the notification email. Production deployment remains separate and is not authorised. The remaining release gates are account/deployment configuration review, physical-device and manual assistive-technology testing, final PR review, and explicit release approval. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, full-name identity system, scroll-linked journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms markup, canonical/social metadata, responsive layouts, keyboard navigation, and CI regression coverage are implemented on the rebuild branch. Netlify form detection, honeypot protection, notification configuration, and a deploy-preview test submission have been verified; the site owner confirmed receipt of the notification email. Netlify's production branch is `main`, standalone branch deploys are disabled, PR previews are enabled, and the primary domain/HTTPS status were confirmed in the dashboard. Manual keyboard, VoiceOver, iPhone and desktop/laptop checks were also confirmed by the site owner. Production-domain form testing and live production verification remain dependent on a separately authorised production deployment. The previous Vite/React implementation remains available in Git history.
