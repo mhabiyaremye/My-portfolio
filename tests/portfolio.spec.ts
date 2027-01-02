@@ -77,7 +77,7 @@ test("new-tab external links explicitly prevent opener access", async ({ page })
   const count = await externalLinks.count();
   expect(count).toBeGreaterThan(0);
   for (let index = 0; index < count; index++) {
-    const rel = (await externalLinks.nth(index).getAttribute("rel") ?? "").split(/\\s+/);
+    const rel = (await externalLinks.nth(index).getAttribute("rel") ?? "").split(/\s+/);
     expect(rel).toContain("noopener");
     expect(rel).toContain("noreferrer");
   }
