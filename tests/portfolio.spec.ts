@@ -409,3 +409,33 @@ test("journey car stays aligned with the road endpoints on desktop and mobile", 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(() => endpointDistance("horizontal", "end")).toBeLessThan(3);
 });
+
+test("publishes valid Person structured data for the portfolio owner", async ({ page }) => {
+  await page.goto("/");
+  const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(structuredData).not.toBeNull();
+  const person = JSON.parse(structuredData!);
+  expect(person["@context"]).toBe("https://schema.org");
+  expect(person["@type"]).toBe("Person");
+  expect(person.name).toBe("Habiyaremye Mustakim");
+  expect(person.jobTitle).toBe("IT Support Technician & Software Developer");
+  expect(person.url).toBe("https://mustakim-dev-portfolio.netlify.app/");
+  expect(person.address.addressLocality).toBe("Kigali");
+  expect(person.address.addressCountry).toBe("RW");
+  expect(person.sameAs).toContain("https://github.com/mhabiyaremye");
+  expect(person.sameAs).toContain("https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/");
+});
+
+test("publishes a sitemap containing only the indexable portfolio homepage", async () => {
+  const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+  expect(sitemap).toContain("<urlset");
+  expect(sitemap).toContain("<loc>https://mustakim-dev-portfolio.netlify.app/</loc>");
+  expect(sitemap).not.toContain("contact-success");
+});
+
+test("robots.txt allows crawling and advertises the sitemap", async () => {
+  const robots = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
+  expect(robots).toContain("User-agent: *");
+  expect(robots).toContain("Allow: /");
+  expect(robots).toContain("https://mustakim-dev-portfolio.netlify.app/sitemap.xml");
+});
