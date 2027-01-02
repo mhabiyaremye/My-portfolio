@@ -41,6 +41,26 @@ test("skip navigation is the first keyboard stop", async ({ page }) => {
   await expect(page).toHaveURL(/#top$/);
 });
 
+test("compact navigation can be opened and followed entirely by keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const menuToggle = page.locator(".primary-nav-menu > summary");
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(navigation).toBeHidden();
+
+  await menuToggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(navigation).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  const firstLink = navigation.getByRole("link", { name: "About" });
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.locator("#about")).toBeInViewport();
+});
+
 test("reduced-motion preference keeps journey navigation usable without motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
