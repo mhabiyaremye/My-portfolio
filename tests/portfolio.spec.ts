@@ -61,6 +61,28 @@ test("compact navigation can be opened and followed entirely by keyboard", async
   await expect(page.locator("#about")).toBeInViewport();
 });
 
+test("compact navigation toggle has a visible keyboard focus indicator", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.locator(".primary-nav-menu > summary");
+  await toggle.focus();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS("outline-style", "solid");
+  await expect(toggle).toHaveCSS("outline-width", "2px");
+});
+
+test("new-tab external links explicitly prevent opener access", async ({ page }) => {
+  await page.goto("/");
+  const externalLinks = page.locator('a[target="_blank"]');
+  const count = await externalLinks.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index++) {
+    const rel = (await externalLinks.nth(index).getAttribute("rel") ?? "").split(/\\s+/);
+    expect(rel).toContain("noopener");
+    expect(rel).toContain("noreferrer");
+  }
+});
+
 test("reduced-motion preference keeps journey navigation usable without motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
