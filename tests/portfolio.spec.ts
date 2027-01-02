@@ -283,9 +283,13 @@ test("contact form has required fields and Netlify Forms delivery markup", async
   await expect(form).toHaveAttribute("action", "/contact-success/");
   await expect(form.locator('input[name="form-name"]')).toHaveValue("contact");
   await expect(form.getByLabel("Your name")).toHaveAttribute("required", "");
+  await expect(form.getByLabel("Your name")).toHaveAttribute("maxlength", "120");
   await expect(form.getByLabel("Email address")).toHaveAttribute("type", "email");
+  await expect(form.getByLabel("Email address")).toHaveAttribute("maxlength", "254");
   await expect(form.getByLabel("What is this about?")).toHaveAttribute("required", "");
+  await expect(form.getByLabel("What is this about?")).toHaveAttribute("maxlength", "160");
   await expect(form.getByLabel("Message")).toHaveAttribute("required", "");
+  await expect(form.getByLabel("Message")).toHaveAttribute("maxlength", "5000");
   const submitButton = form.getByRole("button", { name: /Send message/ });
   await expect(submitButton).toBeVisible();
   await form.getByLabel("Message").focus();
