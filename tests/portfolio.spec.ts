@@ -314,11 +314,43 @@ test("shows social profile icons only in the contact section", async ({ page }) 
   const contact = page.locator("#contact");
   await expect(contact.getByRole("link", { name: "GitHub profile" })).toHaveAttribute("href", "https://github.com/mhabiyaremye");
   await expect(contact.getByRole("link", { name: "LinkedIn profile" })).toHaveAttribute("href", "https://www.linkedin.com/in/habiyaremye-mustakim-88b61622b/");
-  await expect(contact.getByRole("link", { name: "WhatsApp" })).toHaveCount(0);
+  const whatsapp = contact.getByRole("link", { name: "WhatsApp" });
+  await expect(whatsapp).toHaveAttribute("href", "https://wa.me/250780602555");
+  await expect(whatsapp).toHaveAttribute("target", "_blank");
+  await expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");
   await expect(contact.getByRole("link", { name: "Send email" })).toHaveAttribute("href", "mailto:mhabiyaremye22@gmail.com");
   await expect(page.locator(".site-footer a")).toHaveCount(0);
   await expect(page.locator(".site-footer")).toContainText("©");
   await expect(page.locator(".site-footer")).toContainText("Habiyaremye Mustakim");
+});
+
+test("contact links stay within the viewport on mobile, tablet and desktop", async ({ page }) => {
+  for (const width of [320, 360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const socials = page.locator(".contact-socials");
+    const dimensions = await socials.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        left: bounds.left,
+        right: bounds.right,
+        viewport: document.documentElement.clientWidth,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        links: [...element.querySelectorAll("a")].map((link) => {
+          const linkBounds = link.getBoundingClientRect();
+          return { left: linkBounds.left, right: linkBounds.right };
+        }),
+      };
+    });
+    expect(dimensions.left, `contact links start outside viewport at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(dimensions.right, `contact links end outside viewport at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+    expect(dimensions.scrollWidth, `contact links overflow their container at ${width}px`).toBeLessThanOrEqual(dimensions.clientWidth);
+    for (const link of dimensions.links) {
+      expect(link.left, `a contact link starts outside viewport at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(link.right, `a contact link ends outside viewport at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+    }
+  }
 });
 
 test("contact form has required fields and Netlify Forms delivery markup", async ({ page }) => {
