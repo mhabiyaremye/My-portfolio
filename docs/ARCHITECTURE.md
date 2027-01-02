@@ -14,7 +14,6 @@
 - `src/components/`: reusable Astro components and React islands.
 - `src/data/`: typed portfolio content and project facts.
 - `src/styles/`: design tokens, global styles and responsive foundations.
-- `src/lib/`: small framework-independent utilities.
 
 ## Rendering strategy
 Astro owns the document and semantic sections. The `PortfolioJourney` React island provides a compact illustrated route through the portfolio. A simple SVG car moves along the route according to normal document scroll progress, while each numbered marker is a real anchor link to its corresponding section. The route is a visual navigation aid, not a driving game: it uses no vehicle physics, keyboard steering, pointer steering, or simulated collisions.
