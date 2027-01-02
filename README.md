@@ -37,7 +37,7 @@ npx playwright install chromium
 
 ## Repository workflow
 1. Keep all rebuild work on `rebuild/astro-typescript-foundation`.
-2. Track the work in the existing draft pull request into `main`.
+2. Track the work in the existing pull request into `main`; keep it on the single rebuild branch.
 3. GitHub Actions audits production and development dependencies, runs Astro diagnostics, builds the production site, and executes Chromium regression tests.
 4. Dependency lockfile refreshes are limited to the rebuild branch and are committed there.
 5. Review the diff and CI results before any merge.
@@ -70,8 +70,9 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - [x] Verify the linked GitHub repository, production branch (`main`), branch deploys disabled, PR deploy previews enabled, primary Netlify domain, and HTTPS/certificate status in the dashboard (2 January 2027; owner-confirmed).
 - [x] Review the deploy-preview experience on physical iPhone and desktop/laptop browsers.
 - [x] Complete keyboard-only navigation and VoiceOver checks.
-- [ ] Complete final PR diff review and resolve any remaining release-gate issues.
-- [ ] Obtain explicit approval before marking the PR ready, squash-merging, or authorising production deployment.
+- [x] Complete final PR diff review: the 50-file change set matches the Astro migration; old Vite/React entry points and legacy component files are removed; no unrelated or unexpected generated files were identified. A targeted patch scan found no private-key blocks or common AWS/GitHub token formats, but this is not a substitute for a dedicated secret-scanning service.
+- [x] Mark PR #5 ready for review after the latest PR CI passed (2 January 2027).
+- [ ] Obtain explicit approval before squash-merging or authorising production deployment.
 
 ## Project status
 The semantic portfolio sections, full-name identity system, scroll-linked journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms markup, canonical/social metadata, responsive layouts, keyboard navigation, and CI regression coverage are implemented on the rebuild branch. Netlify form detection, honeypot protection, notification configuration, and a deploy-preview test submission have been verified; the site owner confirmed receipt of the notification email. Netlify's production branch is `main`, standalone branch deploys are disabled, PR previews are enabled, and the primary domain/HTTPS status were confirmed in the dashboard. Manual keyboard, VoiceOver, iPhone and desktop/laptop checks were also confirmed by the site owner. Production-domain form testing and live production verification remain dependent on a separately authorised production deployment. The previous Vite/React implementation remains available in Git history.
