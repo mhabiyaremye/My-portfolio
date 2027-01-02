@@ -6,6 +6,8 @@ The GitHub Actions workflow runs on pull requests targeting `main` and on pushes
 
 A narrowly scoped lockfile-refresh job runs only on pushes to `rebuild/astro-typescript-foundation`. It serializes refresh attempts and can write only to that branch. Pull-request verification remains read-only.
 
+The latest PR and push runs for commit `7445ae470c26cf67335595d02f0961a50f182aea` both completed successfully. The PR verification job passed Astro/TypeScript diagnostics, the production build, JavaScript size reporting, all **33 Playwright tests**, and visual-review screenshot upload. The lockfile-refresh job was skipped on the PR event as intended and completed successfully on the push event.
+
 ## Browser and accessibility coverage
 
 The Playwright suite verifies:
@@ -40,9 +42,9 @@ These checks provide repeatable browser evidence; they do not replace manual scr
 
 The repository configures a static Astro build with `npm run build`, publishes `dist`, and selects Node 24. Global security headers are defined in `netlify.toml`; hashed Astro assets receive long-lived immutable caching. No SPA fallback redirect is configured because the portfolio uses static routes and native anchor navigation.
 
-The contact form includes Netlify Forms detection markup, a honeypot and a static success page. Repository markup does not prove that Forms is enabled for the connected Netlify site or that email notifications are configured. Those account-level settings must be reviewed separately, followed by a real submission test that confirms both receipt and notification.
+The contact form includes Netlify Forms detection markup, a honeypot and a static success page. On 2 January 2027, the site owner confirmed that the Netlify site detects the `contact` form, honeypot spam protection is enabled, and an email notification is configured for new submissions. A real test submission through the deploy preview reached the success page, and the site owner confirmed receipt of the notification email. This verifies the form workflow in the tested deploy-preview context; it does not replace a production-domain submission test after an authorised production deployment.
 
-Repository configuration does not prove the connected Netlify site's linked repository, production branch, domain, deploy permissions, or dashboard settings. Review these without triggering a deploy.
+Repository configuration does not prove the connected Netlify site's linked repository, production branch, domain, deploy permissions, TLS configuration, or account-level production settings. Review these without triggering a deploy.
 
 ## Required review
 
@@ -50,16 +52,16 @@ Repository configuration does not prove the connected Netlify site's linked repo
 - Review dependency and lockfile changes; do not claim an audit has passed unless it has actually run.
 - Keep content claims accurate and distinguish active development from released work.
 - Verify semantic HTML, keyboard access, visible focus, reduced-motion behaviour, responsive layouts, and contrast.
-- Inspect desktop and mobile visual-review screenshots; supplement automated viewport checks with physical-device testing.
+- Inspect desktop and mobile visual-review screenshots; supplement automated viewport checks with physical-device and manual screen-reader testing.
 - Do not merge while required checks are pending or failing.
 - Keep production deployment separate from validation.
 - Squash merge only after explicit approval.
 
 ## Remaining release checks
 
-- Enable Netlify Forms in the connected site and configure the intended notification recipient.
-- Submit a real test enquiry and verify that the form is received and the email notification arrives.
-- Review the production domain, linked repository, production branch, TLS, deploy permissions and account-level settings.
+- Review the connected Netlify repository, production branch, production domain, TLS, deploy permissions and account-level settings.
+- Test the production domain after an explicitly authorised production deployment.
 - Test on physical desktop and mobile browsers, including keyboard and screen-reader operation.
 - Validate social previews after deployment.
+- Complete final PR diff and visual review.
 - Obtain explicit approval before marking the PR ready, squash-merging, or deploying.
