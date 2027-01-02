@@ -295,6 +295,11 @@ test("contact success page is excluded from search indexing", async ({ page }) =
     "content",
     "noindex, nofollow",
   );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://mustakim-dev-portfolio.netlify.app/contact-success/",
+  );
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
 
 test("contact success page is available as the form destination", async ({ page }) => {
