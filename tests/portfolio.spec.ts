@@ -383,3 +383,29 @@ test("journey section reveals respect reduced-motion preferences", async ({ page
   const animationName = await destination.evaluate((element) => getComputedStyle(element).animationName);
   expect(animationName).toBe("none");
 });
+
+
+test("journey car stays aligned with the road endpoints on desktop and mobile", async ({ page }) => {
+  const endpointDistance = (axis: "vertical" | "horizontal", endpoint: "start" | "end") =>
+    page.evaluate(({ axis, endpoint }) => {
+      const road = document.querySelector(".journey-road")!.getBoundingClientRect();
+      const car = document.querySelector(".journey-car")!.getBoundingClientRect();
+      const carPosition = axis === "vertical" ? car.top + car.height / 2 : car.left + car.width / 2;
+      const roadPosition = axis === "vertical"
+        ? (endpoint === "start" ? road.top : road.bottom)
+        : (endpoint === "start" ? road.left : road.right);
+      return Math.abs(carPosition - roadPosition);
+    }, { axis, endpoint });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect.poll(() => endpointDistance("vertical", "start")).toBeLessThan(3);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => endpointDistance("vertical", "end")).toBeLessThan(3);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect.poll(() => endpointDistance("horizontal", "start")).toBeLessThan(3);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => endpointDistance("horizontal", "end")).toBeLessThan(3);
+});
