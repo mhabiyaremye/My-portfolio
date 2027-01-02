@@ -13,7 +13,7 @@ The Playwright suite verifies:
 - Page title, a single primary heading, semantic landmarks, named navigation, and all primary content sections.
 - Keyboard-first skip navigation, including focus transfer to the main landmark.
 - Desktop navigation and keyboard-only operation of the compact `details/summary` menu.
-- Visible keyboard focus on links, form controls, the contact submit button, and the compact-menu toggle.
+- CSS provides visible focus indicators for links and form controls; Playwright explicitly checks the compact-menu toggle and contact submit button focus indicators.
 - Journey links to all six content sections, scroll progress, active section state, and road/car alignment at desktop and mobile widths.
 - Reduced-motion behaviour: no smooth scrolling or unnecessary animation, while all content and navigation remain available.
 - Responsive layout and horizontal-overflow checks across 16 widths from 320px to 3840px; journey links and the contact-success page are checked across additional viewport sets.
