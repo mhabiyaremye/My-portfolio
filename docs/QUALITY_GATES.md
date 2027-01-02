@@ -6,7 +6,7 @@ The GitHub Actions workflow runs on pull requests targeting `main` and on pushes
 
 A narrowly scoped lockfile-refresh job runs only on pushes to `rebuild/astro-typescript-foundation`. It serializes refresh attempts and can write only to that branch. Pull-request verification remains read-only.
 
-Latest verification on 2 January 2027: push CI **#363** completed successfully after the branch-scoped lockfile refresh. The verification job checked out the refreshed branch head `fd9eb88bf67990bde035d2f2c77a2a8272816511`, reported **0 npm vulnerabilities**, passed Astro diagnostics with **0 errors, 0 warnings and 0 hints**, built the static site, and passed **33/33 Playwright tests** with desktop/mobile screenshot upload. The PR-triggered run for the bot-created lockfile commit is awaiting GitHub's action approval (`action_required`); the successful push workflow independently verified the exact refreshed branch head. Manual device and screen-reader checks remain outstanding.
+Latest verification on 2 January 2027: push CI **#363** completed successfully after the branch-scoped lockfile refresh. The verification job checked out the refreshed branch head `fd9eb88bf67990bde035d2f2c77a2a8272816511`, reported **0 npm vulnerabilities**, passed Astro diagnostics with **0 errors, 0 warnings and 0 hints**, built the static site, and passed **33/33 Playwright tests** with desktop/mobile screenshot upload. The later PR-triggered verification for head `72de4aa` also completed successfully: dependency audit, diagnostics, production build and browser tests passed. The lockfile-refresh job was skipped in that PR run as expected. The successful push workflow independently verified the exact refreshed lockfile head.
 
 ## Browser and accessibility coverage
 
@@ -27,7 +27,7 @@ The Playwright suite verifies:
 - WCAG AA contrast for the muted and accent text tokens on the light surfaces.
 - Desktop and mobile full-page visual-review screenshots.
 
-These checks provide repeatable browser evidence; they do not replace manual screen-reader testing or review on physical devices.
+The site owner manually confirmed keyboard-only navigation and visible focus, VoiceOver navigation, and visual/layout checks on a physical iPhone and desktop/laptop browsers on 2 January 2027. These are owner-reported manual checks, not automated CI assertions. Automated and manual checks do not constitute a formal accessibility certification.
 
 ## Performance and dependency principles
 
@@ -44,7 +44,7 @@ The repository configures a static Astro build with `npm run build`, publishes `
 
 The contact form includes Netlify Forms detection markup, a honeypot and a static success page. On 2 January 2027, the site owner confirmed that the Netlify site detects the `contact` form, honeypot spam protection is enabled, and an email notification is configured for new submissions. A real test submission through the deploy preview reached the success page, and the site owner confirmed receipt of the notification email. This verifies the form workflow in the tested deploy-preview context; it does not replace a production-domain submission test after an authorised production deployment.
 
-Repository configuration does not prove the connected Netlify site's linked repository, production branch, domain, deploy permissions, TLS configuration, or account-level production settings. Review these without triggering a deploy.
+The site owner also confirmed in the Netlify dashboard on 2 January 2027 that the linked repository is `mhabiyaremye/My-portfolio`, production branch is `main`, branch deploys are set to `None`, PR deploy previews are enabled, and the primary `mustakim-dev-portfolio.netlify.app` domain and HTTPS/certificate status are confirmed. These are owner-reported dashboard checks; they were not independently inspected through a Netlify account connector. The settings were reviewed without changing them or triggering a deployment.
 
 ## Required review
 
@@ -59,9 +59,6 @@ Repository configuration does not prove the connected Netlify site's linked repo
 
 ## Remaining release checks
 
-- Review the connected Netlify repository, production branch, production domain, TLS, deploy permissions and account-level settings.
-- Test the production domain after an explicitly authorised production deployment.
-- Test on physical desktop and mobile browsers, including keyboard and screen-reader operation.
-- Validate social previews after deployment.
-- Complete final PR diff and visual review.
+- Complete the final PR diff review, including removal of obsolete Vite/React-era files and confirmation that no unrelated changes or accidental artifacts remain.
+- Validate social previews and submit a production-domain contact form test only after an explicitly authorised production deployment.
 - Obtain explicit approval before marking the PR ready, squash-merging, or deploying.
