@@ -34,7 +34,11 @@ test("skip navigation is the first keyboard stop", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
 
-  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  const skipLink = page.getByRole("link", { name: "Skip to content" });
+  await expect(skipLink).toBeFocused();
+  await skipLink.click();
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page).toHaveURL(/#top$/);
 });
 
 test("reduced-motion preference keeps journey navigation usable without motion", async ({ page }) => {
