@@ -2,11 +2,11 @@
 
 ## Pull request checks
 
-The GitHub Actions workflow runs on pull requests targeting `main` and on pushes to `main` and the single rebuild branch. Verification uses the committed npm lockfile with `npm ci`, runs Astro and TypeScript diagnostics, builds the static site, reports generated JavaScript chunk sizes, installs Chromium, and runs the Playwright browser regression suite against the production build.
+The GitHub Actions workflow runs on pull requests targeting `main` and on pushes to `main` and the single rebuild branch. Verification uses the committed npm lockfile with `npm ci`, audits production and development dependencies with `npm audit --audit-level=high`, runs Astro and TypeScript diagnostics, builds the static site, reports generated JavaScript chunk sizes, installs Chromium, and runs the Playwright browser regression suite against the production build.
 
 A narrowly scoped lockfile-refresh job runs only on pushes to `rebuild/astro-typescript-foundation`. It serializes refresh attempts and can write only to that branch. Pull-request verification remains read-only.
 
-Latest verification on 2 January 2027: push CI **#357** and PR CI **#358** both completed successfully on commit `7503ca4917cc0c537cdf4448b40bfda1f66d0ba5`. The PR run passed Astro/TypeScript diagnostics, the production build, JavaScript size reporting, Playwright browser regression tests, and visual-review screenshot upload. The push run also completed its branch-scoped lockfile-refresh job successfully and passed the verification job. The PR lockfile-refresh job was skipped as intended. These results apply to the current branch head; physical-device and manual screen-reader checks remain outstanding.
+Latest verification on 2 January 2027: push CI **#363** completed successfully after the branch-scoped lockfile refresh. The verification job checked out the refreshed branch head `fd9eb88bf67990bde035d2f2c77a2a8272816511`, reported **0 npm vulnerabilities**, passed Astro diagnostics with **0 errors, 0 warnings and 0 hints**, built the static site, and passed **33/33 Playwright tests** with desktop/mobile screenshot upload. The PR-triggered run for the bot-created lockfile commit is awaiting GitHub's action approval (`action_required`); the successful push workflow independently verified the exact refreshed branch head. Manual device and screen-reader checks remain outstanding.
 
 ## Browser and accessibility coverage
 
