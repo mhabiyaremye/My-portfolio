@@ -1,0 +1,57 @@
+---
+import "../styles/global.css";
+import { profile } from "../data/portfolio";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = "Habiyaremye Mustakim — IT Support & Software Development",
+  description = "The portfolio of Habiyaremye Mustakim, an IT support technician and software developer based in Kigali, Rwanda.",
+  noindex = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://mustakim-dev-portfolio.netlify.app");
+const isHomepage = Astro.url.pathname === "/";
+const personStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  url: new URL("/", Astro.site ?? "https://mustakim-dev-portfolio.netlify.app").href,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Kigali",
+    addressCountry: "RW",
+  },
+  sameAs: [profile.github, profile.linkedin],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f0e9" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href={canonicalURL.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_RW" />
+    <meta property="og:site_name" content="Habiyaremye Mustakim" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {isHomepage && <script type="application/ld+json" set:html={JSON.stringify(personStructuredData)} />}
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body><slot /></body>
+</html>

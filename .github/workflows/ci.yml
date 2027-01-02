@@ -4,30 +4,98 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, redesign/3d-tech-portfolio]
+    branches:
+      - main
+      - "rebuild/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-jobs:
-  verify:
-    name: Lint and production build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+concurrency:
+  group: portfolio-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  refresh-lockfile:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/rebuild/astro-typescript-foundation' }}
+    name: Refresh dependency lockfile
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: portfolio-lockfile-refresh-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - name: Check out the rebuild branch
+        uses: actions/checkout@v7
+        with:
+          ref: rebuild/astro-typescript-foundation
+          fetch-depth: 0
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Update the lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile changes when needed
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: refresh npm lockfile"
+          for attempt in 1 2 3; do
+            git fetch origin rebuild/astro-typescript-foundation
+            git rebase origin/rebuild/astro-typescript-foundation
+            if git push origin HEAD:refs/heads/rebuild/astro-typescript-foundation; then
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 2))
+          done
+          echo "Could not push the lockfile update after three attempts."
+          exit 1
+
+  verify:
+    if: ${{ always() && (needs.refresh-lockfile.result == 'success' || needs.refresh-lockfile.result == 'skipped') }}
+    needs: [refresh-lockfile]
+    name: Type diagnostics and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the source branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-
       - name: Install locked dependencies
-        run: npm ci
-
-      - name: Run ESLint
-        run: npm run lint
-
-      - name: Build production assets
+        run: npm ci --no-audit --no-fund
+      - name: Audit production and development dependencies
+        run: npm audit --audit-level=high
+      - name: Run Astro and TypeScript diagnostics
+        run: npm run check
+      - name: Build production site
         run: npm run build
+      - name: Report generated JavaScript chunk sizes
+        run: |
+          find dist/_astro -type f -name '*.js' -printf '%s %p\\n' | sort -nr | awk '{ printf "%7.1f KiB %s\\n", $1 / 1024, $2 }'
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser-level regression tests
+        run: npm run test:e2e
+      - name: Upload visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: portfolio-visual-review
+          path: test-results/**/*.png
+          if-no-files-found: warn
+          retention-days: 7
