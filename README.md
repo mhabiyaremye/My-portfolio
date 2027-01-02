@@ -52,5 +52,24 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - All essential content remains semantic HTML and works without animation.
 - Reduced-motion preferences are respected; navigation remains fully usable.
 
+## Accessibility and verification
+- Semantic landmarks, a single page-level heading, labelled contact fields, and named navigation landmarks.
+- Skip navigation moves keyboard focus to the main landmark.
+- Compact navigation uses the native `details/summary` interaction and has an explicit visible keyboard-focus indicator.
+- Journey markers and all section links are real keyboard-operable anchors.
+- New-tab external links explicitly use `noopener noreferrer`.
+- Reduced-motion preferences disable smooth scrolling, transitions, and section-reveal animation without hiding content.
+- Automated contrast checks cover the muted and accent text tokens on the light surfaces.
+- GitHub Actions runs Astro diagnostics, a production build, generated JavaScript size reporting, and Playwright against the production build. The latest run passed **32/32 browser tests** with zero Astro diagnostic errors, warnings, or hints.
+- Desktop and mobile full-page screenshots are generated in CI and reviewed as part of the visual check. Real-device testing is still a separate release task.
+
+## Release checklist
+- [ ] Confirm the correct Netlify site and production domain/account settings.
+- [ ] Enable Netlify Forms for the deployed site and configure the notification recipient.
+- [ ] Submit a real test enquiry and verify both form receipt and email notification.
+- [ ] Review the deployed site on physical mobile and desktop browsers.
+- [ ] Review the final PR diff and successful CI evidence.
+- [ ] Obtain explicit approval before squash-merging the draft PR or authorising production deployment.
+
 ## Project status
-The semantic portfolio sections, full-name identity system, interactive journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms contact form, canonical/social metadata, and Netlify build configuration are implemented on the rebuild branch. Remaining release work includes enabling Netlify Forms and configuring its email notification to the portfolio owner's inbox, cross-device visual review, performance checks on real hardware, and review of the connected Netlify site's account-level settings. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, full-name identity system, scroll-linked journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms markup, canonical/social metadata, responsive layouts, keyboard navigation, and CI regression coverage are implemented on the rebuild branch. The remaining release gates are the account-level Netlify form and email configuration, real-device verification, and explicit release approval. The contact form has not yet been verified against a live Netlify deployment, so successful delivery and notification must not be assumed. The previous Vite/React implementation remains available in Git history.
