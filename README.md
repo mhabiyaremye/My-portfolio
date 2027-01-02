@@ -10,7 +10,7 @@ A content-first personal portfolio built with Astro, strict TypeScript and a sma
 - Native scroll position and Intersection Observer for route progress and active section links
 - Playwright for browser-level regression tests
 - GitHub Actions for continuous integration
-- Netlify as the intended hosting platform
+- Netlify as the hosting platform
 
 ## Requirements
 - Node.js 22.23.4 or newer (Node 24 is used in CI)
@@ -60,16 +60,17 @@ Do not create parallel rebuild branches. The `main` branch remains the source of
 - New-tab external links explicitly use `noopener noreferrer`.
 - Reduced-motion preferences disable smooth scrolling, transitions, and section-reveal animation without hiding content.
 - Automated contrast checks cover the muted and accent text tokens on the light surfaces.
-- GitHub Actions runs Astro diagnostics, a production build, generated JavaScript size reporting, and Playwright against the production build. The latest run passed **32/32 browser tests** with zero Astro diagnostic errors, warnings, or hints.
-- Desktop and mobile full-page screenshots are generated in CI and reviewed as part of the visual check. Real-device testing is still a separate release task.
+- GitHub Actions runs Astro diagnostics, a production build, generated JavaScript size reporting, and Playwright against the production build. The latest PR and push runs passed **33/33 browser tests**; Astro diagnostics and the production build also passed.
+- Desktop and mobile full-page screenshots are generated in CI. Real-device testing and manual screen-reader testing remain separate release tasks.
 
 ## Release checklist
-- [ ] Confirm the correct Netlify site and production domain/account settings.
-- [ ] Enable Netlify Forms for the deployed site and configure the notification recipient.
-- [ ] Submit a real test enquiry and verify both form receipt and email notification.
-- [ ] Review the deployed site on physical mobile and desktop browsers.
-- [ ] Review the final PR diff and successful CI evidence.
+- [x] Confirm the portfolio's Netlify site detects the `contact` form and has honeypot spam protection enabled.
+- [x] Confirm an email notification is configured for new form submissions.
+- [x] Submit a real test enquiry through the Netlify deploy preview and confirm the success page and notification email (confirmed by the site owner on 2 January 2027).
+- [ ] Review the connected Netlify repository, production branch, production domain, TLS and deploy permissions without triggering a deploy.
+- [ ] Review the deployed site on physical mobile and desktop browsers, including keyboard and screen-reader operation.
+- [ ] Complete the final PR diff and visual review.
 - [ ] Obtain explicit approval before squash-merging the draft PR or authorising production deployment.
 
 ## Project status
-The semantic portfolio sections, full-name identity system, scroll-linked journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms markup, canonical/social metadata, responsive layouts, keyboard navigation, and CI regression coverage are implemented on the rebuild branch. The remaining release gates are the account-level Netlify form and email configuration, real-device verification, and explicit release approval. The contact form has not yet been verified against a live Netlify deployment, so successful delivery and notification must not be assumed. The previous Vite/React implementation remains available in Git history.
+The semantic portfolio sections, full-name identity system, scroll-linked journey navigation, expanded credentials, verified project source links, icon-based contact links, Netlify Forms markup, canonical/social metadata, responsive layouts, keyboard navigation, and CI regression coverage are implemented on the rebuild branch. Netlify form detection, honeypot protection, notification configuration, and a deploy-preview test submission have been verified; the site owner confirmed receipt of the notification email. Production deployment remains separate and is not authorised. The remaining release gates are account/deployment configuration review, physical-device and manual assistive-technology testing, final PR review, and explicit release approval. The previous Vite/React implementation remains available in Git history.
