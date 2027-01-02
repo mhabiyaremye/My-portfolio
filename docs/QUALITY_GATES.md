@@ -6,7 +6,7 @@ The GitHub Actions workflow runs on pull requests targeting `main` and on pushes
 
 A narrowly scoped lockfile-refresh job runs only on pushes to `rebuild/astro-typescript-foundation`. It serializes refresh attempts and can write only to that branch. Pull-request verification remains read-only.
 
-Latest verification on 2 January 2027: push CI **#363** completed successfully after the branch-scoped lockfile refresh. The verification job checked out the refreshed branch head `fd9eb88bf67990bde035d2f2c77a2a8272816511`, reported **0 npm vulnerabilities**, passed Astro diagnostics with **0 errors, 0 warnings and 0 hints**, built the static site, and passed **33/33 Playwright tests** with desktop/mobile screenshot upload. The later PR-triggered verification for head `72de4aa` also completed successfully: dependency audit, diagnostics, production build and browser tests passed. The lockfile-refresh job was skipped in that PR run as expected. The successful push workflow independently verified the exact refreshed lockfile head.
+Latest verification on 2 January 2027: push CI **#373** and PR CI **#374** completed successfully for branch head `57df0bb83f3a2af01c824759e593800322bf4a67`. The PR verification passed dependency audit, Astro/TypeScript diagnostics, production build, **33/33 Playwright tests**, and desktop/mobile screenshot artifact upload. The lockfile-refresh job was skipped in the PR run as expected. Earlier push CI #363 on refreshed dependency head `fd9eb88bf67990bde035d2f2c77a2a8272816511` reported **0 npm vulnerabilities**, **0 Astro diagnostics errors/warnings/hints**, and passed **33/33 Playwright tests**. The latest PR run confirms the current documented branch head remains green.
 
 ## Browser and accessibility coverage
 
@@ -48,7 +48,7 @@ The site owner also confirmed in the Netlify dashboard on 2 January 2027 that th
 
 ## Required review
 
-- Check the complete diff for accidental artifacts, stale files, secrets, and unrelated changes.
+- Final diff review completed for PR head `57df0bb`: the 50-file change set matches the Astro migration; old Vite/React entry points and legacy component files are removed; no unrelated or unexpected generated files were identified. A targeted patch scan found no private-key blocks or common AWS/GitHub token formats; it is not a substitute for dedicated secret-scanning tooling.
 - Review dependency and lockfile changes; do not claim an audit has passed unless it has actually run.
 - Keep content claims accurate and distinguish active development from released work.
 - Verify semantic HTML, keyboard access, visible focus, reduced-motion behaviour, responsive layouts, and contrast.
@@ -59,6 +59,5 @@ The site owner also confirmed in the Netlify dashboard on 2 January 2027 that th
 
 ## Remaining release checks
 
-- Complete the final PR diff review, including removal of obsolete Vite/React-era files and confirmation that no unrelated changes or accidental artifacts remain.
 - Validate social previews and submit a production-domain contact form test only after an explicitly authorised production deployment.
-- Obtain explicit approval before marking the PR ready, squash-merging, or deploying.
+- Obtain explicit approval before squash-merging or deploying.
