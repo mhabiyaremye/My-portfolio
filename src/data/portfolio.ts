@@ -9,7 +9,7 @@ export const profile = {
   introduction:
     "I work across IT support and software development, helping people use technology confidently while building practical systems that make everyday work more reliable.",
   about:
-    "My work brings together hands-on IT support, troubleshooting, and software development. I start by understanding the people and processes involved, then focus on solutions that are clear, secure, maintainable, and useful.",
+    "My work combines hands-on IT support, technical troubleshooting, and software development. I begin by understanding the people, their needs, and the processes involved before developing practical solutions that are clear, secure, maintainable, and effective.",
 };
 
 export const capabilities = [
