@@ -286,7 +286,12 @@ test("contact form has required fields and Netlify Forms delivery markup", async
   await expect(form.getByLabel("Email address")).toHaveAttribute("type", "email");
   await expect(form.getByLabel("What is this about?")).toHaveAttribute("required", "");
   await expect(form.getByLabel("Message")).toHaveAttribute("required", "");
-  await expect(form.getByRole("button", { name: /Send message/ })).toBeVisible();
+  const submitButton = form.getByRole("button", { name: /Send message/ });
+  await expect(submitButton).toBeVisible();
+  await form.getByLabel("Message").focus();
+  await page.keyboard.press("Tab");
+  await expect(submitButton).toBeFocused();
+  await expect(submitButton).toHaveCSS("outline-style", "solid");
 });
 
 test("contact success page is excluded from search indexing", async ({ page }) => {

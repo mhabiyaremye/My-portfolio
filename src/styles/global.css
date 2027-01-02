@@ -131,6 +131,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 .form-field textarea { min-height: 8rem; resize: vertical; }
 .contact-submit { display: inline-flex; align-items: center; justify-content: space-between; gap: 2rem; width: fit-content; min-width: 10rem; min-height: 3.2rem; padding: 0 1.2rem; border: 0; color: var(--ink); background: #c0c69c; font: inherit; font-size: .82rem; cursor: pointer; transition: transform .2s ease, background .2s ease; }
 .contact-submit:hover { transform: translateY(-2px); background: #d0d5b2; }
+.contact-submit:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
 .form-note { margin: 0; color: #aaa99e; font-size: .68rem; line-height: 1.6; }
 .form-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .site-footer { display: flex; align-items: center; justify-content: center; min-height: 5rem; padding-block: 1.2rem; }
