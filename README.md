@@ -38,7 +38,7 @@ npx playwright install chromium
 ## Repository workflow
 1. Keep all rebuild work on `rebuild/astro-typescript-foundation`.
 2. Track the work in the existing draft pull request into `main`.
-3. GitHub Actions runs Astro diagnostics, a production build, and Chromium regression tests.
+3. GitHub Actions audits production and development dependencies, runs Astro diagnostics, builds the production site, and executes Chromium regression tests.
 4. Dependency lockfile refreshes are limited to the rebuild branch and are committed there.
 5. Review the diff and CI results before any merge.
 6. Use squash merge only after explicit approval.
