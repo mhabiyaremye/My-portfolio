@@ -458,7 +458,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
 }
 .journey-car {
   position: absolute;
-  top: var(--journey-vertical-position, 7%);
+  top: var(--journey-vertical-position, 0%);
   left: 50%;
   display: grid;
   width: 2.25rem;
@@ -557,7 +557,7 @@ h2 { max-width: 16ch; margin-bottom: 3.5rem; font-size: clamp(2.8rem, 6vw, 6rem)
   }
   .journey-car {
     top: 50%;
-    left: var(--journey-horizontal-position, 8.333%);
+    left: var(--journey-horizontal-position, 0%);
     transform: translate(-50%, -50%);
     transition: left .12s linear;
   }

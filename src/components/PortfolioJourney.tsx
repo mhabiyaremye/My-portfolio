@@ -47,8 +47,8 @@ export default function PortfolioJourney() {
           ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
           : 0;
         navigationRef.current?.style.setProperty("--journey-progress", String(progress));
-        navigationRef.current?.style.setProperty("--journey-vertical-position", `calc(7% + ${progress * 86}%)`);
-        navigationRef.current?.style.setProperty("--journey-horizontal-position", `calc(8.333% + ${progress * 83.334}%)`);
+        navigationRef.current?.style.setProperty("--journey-vertical-position", `${progress * 100}%`);
+        navigationRef.current?.style.setProperty("--journey-horizontal-position", `${progress * 100}%`);
       });
     };
     const observer = new IntersectionObserver((entries) => {
